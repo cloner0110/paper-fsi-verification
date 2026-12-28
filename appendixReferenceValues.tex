@@ -125,16 +125,13 @@ Table~\ref{tab:collapsible_density} gives the effect of the wall density on the 
 \paragraph{Turek--Hron benchmarks.}
 The QoIs are the displacements $u_x$ and $u_y$ of the flag-tip point A of the benchmark definition~\citep{Turek2006} and the drag and lift per unit depth on the cylinder and flag together.
 FSI1 is steady; our values are those of the cubic-solid study of Section~\ref{sec:fsi1} (Table~\ref{tab:refvals_fsi1}), in which the gap between the Richardson value of $u_y$ and Featflow, $0.37\%$, is not explained by the GCI.
-Table~\ref{tab:fsi1} gives an earlier four-level study with the standard solid and the all-measure coupling test, integrated in pseudo-time with IQN-ILS ($2.6$--$3.0$ coupling iterations per step), kept for its fourth level and its time-step check; it was computed with another code version and interface pressure condition, so the two sequences are not to be combined.
-In it all four QoIs converge monotonically; $u_x$ converges at first order from below and crosses the Featflow value between 4x and 8x, whereas the Featflow $u_x$ converges from above, so $u_x$ is the least converged QoI of both sequences.
-Doubling the pseudo-time step at 4x changes every QoI by at most $0.012\%$, every run is steady to a relative spread of at most $2.2\times10^{-4}$ over its last $6\,\mathrm{s}$, and in a two-level study with the either-measure test IQN-ILS and Robin--Neumann agree to $0.01\%$.
 For FSI3 (Table~\ref{tab:refvals_fsi3}) the mean is (max+min)/2 and the amplitude (max$-$min)/2, averaged over the last five full periods before $t = 6\,\mathrm{s}$ with the inflow imposed impulsively at $t = 0$ and the flag held rigid to $t = 2\,\mathrm{s}$; the frequency is that of $u_y$.
 For FSI2 (Table~\ref{tab:refvals_fsi2}) the definitions are the same, over the last five full periods before $t = 16\,\mathrm{s}$, with the inflow ramped over $t < 2\,\mathrm{s}$ and the flag held rigid to $t = 2\,\mathrm{s}$. Over that window the response is periodic: the per-period values of L3 vary by at most $0.04\%$ (lift amplitude), and over every window of three to five periods within it the L3 values vary by at most $0.014\%$ (Section~\ref{sec:fsi2}). No QoI converges at an observed order near the formal value, so no Richardson value is given; for the frequency, the drag mean and the lift amplitude the GCI is a provisional indicator.
 
 \begin{table}[htbp]
 	\centering
 	\footnotesize
-	\caption{Turek--Hron FSI1 with the cubic solid: steady QoIs on 4x (95\,456 cells, $\Delta t = 0.0125\,\mathrm{s}$, $t = 30\,\mathrm{s}$), Richardson values from 1x--2x--4x with the observed order and GCIs of 4x (p: provisional; none for the corner-limited $u_x$), and the finest Featflow level (reference, category B). From Table~\ref{tab:fsi1_ho}.}
+	\caption{Turek--Hron FSI1 with the cubic solid: steady QoIs on 4x (95\,456 cells, $\Delta t = 0.0125\,\mathrm{s}$, $t = 30\,\mathrm{s}$), Richardson values from 1x--2x--4x with the observed order and GCIs of 4x (p: provisional; $u_x$ is not extrapolated owing to the stress singularities at the flag-tip corners), and the finest Featflow level (reference, category B). From Table~\ref{tab:fsi1_ho}.}
 	\label{tab:refvals_fsi1}
 	\begin{tabular}{lrrrr}
 		\toprule
@@ -148,27 +145,6 @@ For FSI2 (Table~\ref{tab:refvals_fsi2}) the definitions are the same, over the l
 	\end{tabular}
 \end{table}
 
-\begin{table}[htbp]
-	\centering
-	\footnotesize
-	\caption{Turek--Hron FSI1 with the standard solid, earlier study (solids4foam \texttt{a421f063d}, zero-gradient interface pressure condition; not recomputed with the code of Table~\ref{tab:refvals_fsi1}): steady QoIs on four levels ($\Delta t = 0.00625\,\mathrm{s}$, $t = 30\,\mathrm{s}$; all-measure coupling test), observed orders from 1x--2x--4x and 2x--4x--8x, the Richardson value from 2x--4x--8x with the observed order and the GCI of 8x (both conditional indicators), and the finest Featflow level (reference, category B). Source: \texttt{paper-data/fsi1\_four\_level/}.}
-	\label{tab:fsi1}
-	\begin{tabular}{lrrrr}
-		\toprule
-		Level (cells, fluid + solid) & $u_x$ ($10^{-5}\,\mathrm{m}$) & $u_y$ ($10^{-4}\,\mathrm{m}$) & drag (N/m) & lift (N/m) \\
-		\midrule
-		1x (5\,966) & 2.2161 & 7.0404 & 14.1890 & 0.80343 \\
-		2x (23\,864) & 2.2507 & 7.8283 & 14.2628 & 0.77559 \\
-		4x (95\,456) & 2.2668 & 8.0856 & 14.2886 & 0.76663 \\
-		8x (381\,824) & 2.2747 & 8.1560 & 14.2977 & 0.76414 \\
-		\midrule
-		Order, 1x--4x / 2x--8x & 1.11 / 1.02 & 1.61 / 1.87 & 1.52 / 1.51 & 1.63 / 1.85 \\
-		Richardson value & 2.2824 & 8.1825 & 14.3026 & 0.76318 \\
-		GCI (8x) & $0.42\%$ & $0.41\%$ & $0.04\%$ & $0.16\%$ \\
-		Featflow, finest level & 2.2705 & 8.2088 & 14.2943 & 0.76375 \\
-		\bottomrule
-	\end{tabular}
-\end{table}
 
 \begin{table}[htbp]
 	\centering
@@ -280,7 +256,7 @@ For the flexible-bottom cavity the QoIs are the steady vertical displacement $u_
 	\end{tabular}
 \end{table}
 
-The reference limits of the cavity are those of the independent SU2--CalculiX solution, $u_y = -0.240559\,\mathrm{m}$ and $F_y = -5.257784\,\mathrm{N/m}$ (Table~\ref{tab:cavity_refs}); ours agree with them to $0.013\%$ ($u_y$) and $0.006\%$ ($F_y$). The supporting FEniCSx solution gives $u_y = -0.240544\,\mathrm{m}$ and $F_y = -5.257801\,\mathrm{N/m}$, within $0.006\%$ of ours in both.
+The reference limits of the cavity are those of two independent solutions: SU2--CalculiX, $u_y = -0.240559\,\mathrm{m}$ and $F_y = -5.257784\,\mathrm{N/m}$ (Table~\ref{tab:cavity_refs}); and FEniCSx, $u_y = -0.240544\,\mathrm{m}$ and $F_y = -5.257801\,\mathrm{N/m}$. Ours differ from the first by $0.013\%$ ($u_y$) and $0.006\%$ ($F_y$), and from the second by $0.006\%$ in both.
 The published reference values of the beam in cross-flow are $u_x(A) = 5.95\times10^{-5}\,\mathrm{m}$ and $F_x = 1.33\,\mathrm{N}$~\citep{Richter2012}, computed with the corrected inflow.
 The measured tip deflection of the Hessenthaler flap is $16.41\,\mathrm{mm}$; L3 gives $16.726\,\mathrm{mm}$ with the acceleration-only and $16.724\,\mathrm{mm}$ with the zero-gradient interface pressure condition.
 The independent Kratos solution of the blob in treacle gives, on L5, $u_x = 0.1400699\,\mathrm{m}$ and $u_y = -0.0136773\,\mathrm{m}$ at the steady state and $u_x = 0.0610324\,\mathrm{m}$ at $t = 1\,\mathrm{s}$, and provisional Richardson values of $0.1404819$, $-0.0138962$ and $0.0610772\,\mathrm{m}$ (Section~\ref{sec:blob}).
