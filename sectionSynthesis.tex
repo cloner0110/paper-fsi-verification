@@ -10,9 +10,7 @@
 This section draws the findings of Section~\ref{sec:benchmark_suite} together by theme and turns them into recommendations; the per-case evidence is not repeated, and the lessons for solver developers are tabulated in Appendix~\ref{app:lessons}.
 In this suite the strength of a verification statement is usually limited by the quality of the reference, the number of affordable refinement levels, the iterative error, or sub-nominal convergence whose cause is only partly identified.
 %The observations are specific to this suite and to one code family, and are not offered as universal.
-Although the observations are drawn from the present benchmark suite, many
-concern numerical verification issues of broader relevance to computational
-fluid–structure interaction.
+Although the observations are drawn from the present benchmark suite and mainly from one code family, many concern numerical verification issues of broader relevance to computational fluid--structure interaction.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Convergence against references}\label{sec:cross_convergence}\label{sec:qoi_dependence}
@@ -31,8 +29,8 @@ fluid–structure interaction.
 		Ring added-mass problem & freq.\ converged on coarsest mesh; ratio 1.84--1.90; standard solid 1.66 & 1.89--1.90 & frequency, dominated by the BDF2 phase error & vs exact; Richardson \\
 		Womersley tube & 1.99--2.05 (amplitudes, profile, speed); 1.91 (flow phase); 1.44 (wall phase); attenuation at linear-theory level & 1.85--2.14 (1.29--1.84 with a standard mixed end condition) & wall phase (1.40); attenuation ($-0.2\%$) & SD; vs exact \\
 		Collapsible channel & 1.6, 2.1, 2.5 & 1.8, 2.0 & -- & vs ref.\ (B); SD (time) \\
-		Turek--Hron FSI1 & $u_x$ 0.97, limited by the re-entrant corner; $u_y$ $\approx2$; drag 1.5; lift 1.7 (cubic solid) & pseudo-time step $\leq0.012\%$ (standard solid) & $u_x$, not extrapolated, $-0.66\%$ from the reference on 4x & SD (three levels); vs ref.\ (B) \\
-		Turek--Hron FSI3 & $u_y$ amplitude 4.1, lift amplitude 1.2; $u_x$ and drag amplitude not monotone, $u_x$ sensitive to the mesh realisation ($0.5\%$ on L2); frequency and drag mean $\leq0.05\%$, not decreasing (three levels, $r = 1.409$) & scaled; halving $\Delta t$ on L1 (earlier build): drag amplitude $0.05\%$, others $\leq0.008\%$ & lift amplitude (last change $1.2\%$); displacements $0.55$--$1.1\%$ from the reference & SD; vs ref.\ (B; frequency C) \\
+		Turek--Hron FSI1 & $u_x$ 0.97, limited by the re-entrant corner; $u_y$ $\approx2$; drag 1.5; lift 1.7 (cubic solid) & \hl{[pending: pseudo-time step, cubic solid]} & $u_x$, not extrapolated, $-0.66\%$ from the reference on 4x & SD (three levels); vs ref.\ (B) \\
+		Turek--Hron FSI3 & $u_y$ amplitude 4.1, lift amplitude 1.2; $u_x$ and drag amplitude not monotone; frequency and drag mean $\leq0.05\%$, not decreasing (three levels, $r = 1.409$) & scaled; halving $\Delta t$ on L1 (earlier build): drag amplitude $0.05\%$, others $\leq0.008\%$ & lift amplitude (last change $1.2\%$); displacements $0.55$--$1.1\%$ from the reference & SD; vs ref.\ (B; frequency C) \\
 		Turek--Hron FSI2 & frequency 6.2, drag mean 1.4, lift amplitude 1.4; drag amplitude not decreasing ($-0.58$, $-0.63\%$); $u_x$ not monotone, $u_x$ and $u_y$ changes $\leq0.08\%$ (three levels, $r = 1.409$) & scaled; halving $\Delta t$ on L1 (earlier build): $u_x$ amplitude 0.9 of its L2-to-L3 change, others $\leq$ a fifth & drag amplitude (last change $0.63\%$, not decreasing) & SD; vs ref.\ (C) \\
 		3-D pressure-pulse tube & L1--L3: $u_{z,\min}$ 0.95, $t_\mathrm{arr}$ 0.11, $c_p$ 1.2 (sensitive to the solver tolerances); $u_{r,\max}$ not monotone; L3$\to$L4: wall QoIs $\leq0.11\%$, $u_{z,\min}$ 3.1 (L2--L4); axisymmetric L2--L4: $u_{z,\min}$ 2.4 & halving $\Delta t$ (Hookean wall): wall QoIs $\leq0.09\%$ (L2), $\leq0.03\%$ (L3); $c_p$ $\leq0.06\%$ & $c_p$ (last change $0.22\%$, not decreasing) & SD \\
 		Mok lid-driven cavity & not asymptotic: peak changes $-0.27$, $-0.26\%$, trough $+0.61$, $+0.43\%$ on the last two steps (scaled) & $\leq0.17\%$ of the peak ($64^2$, earlier set-up) & peak & SD; vs ref.\ (C) \\
@@ -53,8 +51,8 @@ A linearised exact solution is, however, exact only in the limit of vanishing am
 Such references should be used at amplitudes at which this ambiguity is below the errors to be measured, and the evaluation point should be stated.
 
 \emph{Two levels do not establish convergence.}
-In Turek--Hron FSI3 the displacements agree with the independent reference to $0.2\%$ on the coarsest of three levels, but on the finest they differ from it by $0.55\%$ ($u_y$ amplitude) and $1.0$--$1.1\%$ ($u_x$); the $u_x$ changes reverse sign and are smaller than the effect of regenerating the mesh (Section~\ref{sec:fsi23}).
-In the earlier four-level FSI1 study with the standard solid (Table~\ref{tab:fsi1}), $u_x$, first order, crossed the reference only between the third and fourth levels, and in the 3-D pressure-pulse tube $u_{r,\max}$ is not monotone on three levels.
+In Turek--Hron FSI3 the displacements agree with the independent reference to $0.2\%$ on the coarsest of three levels, but on the finest they differ from it by $0.55\%$ ($u_y$ amplitude) and $1.0$--$1.1\%$ ($u_x$), and the $u_x$ changes reverse sign (Section~\ref{sec:fsi23}).
+In the 3-D pressure-pulse tube $u_{r,\max}$ is not monotone on three levels.
 Orders well above the formal value are treated as pre-asymptotic and are not used for extrapolation, and two statements must be kept apart: ``our result disagrees with the reference'' and ``our result is not yet resolved''.
 Against the Featflow table~\citep{FeatflowFSI,Turek2010}, whose levels are non-monotone in these quantities, the FSI3 differences cannot be attributed to either code; against the sequence of~\citet{Failer2020}, resolved to $\approx0.3\%$ ($0.6\%$ for the drag amplitude), they are a property of our sequence, which is not asymptotic.
 
@@ -75,10 +73,10 @@ Scaled studies cannot show which error dominates unless supplemented by time-ste
 \subsection{Iterative error and coupling tests}\label{sec:iterative_errors}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The iterative error is the least systematically quantified component of the error budget in the present suite, and where it was measured directly it can be large: in Turek--Hron FSI2 on the uniform family a coupling tolerance of $10^{-5}$ inflates the lift amplitude by $13\%$ (1x) and $30\%$ (2x), so a tolerance chosen on a coarse mesh can contaminate a fine-mesh result (Section~\ref{sec:fsi2}).
-With the all-measure test, sweeps at fixed discretisation bound it well below the mesh changes (Table~\ref{tab:tol_sweeps}, Appendix~\ref{app:provenance}): from $10^{-4}$ to $10^{-8}$ the ring frequency-ratio error changes by at most $10^{-3}\%$, against $0.007\%$ between meshes 2 and 4; Robin--Neumann in the collapsible channel changes the maximum difference from the reference by $0.002\%$ of the peak between $10^{-4}$ and $10^{-5}$, against $0.35\%$ between fluid levels L3 and L4; and in FSI3 a tolerance pair on L1, computed with an earlier build, changes every QoI by at most $0.002\%$, against $0.6$--$1.8\%$ for the displacements and force amplitudes between L1 and L2, whose frequency and drag mean change by less than $0.01\%$ (Section~\ref{sec:fsi23}).
-The tolerance needed also depends on the algorithm: in the collapsible channel IQN-ILS needs $10^{-5}$ to agree with Robin--Neumann to $0.03\%$ of the peak, whereas Robin--Neumann changes by at most $0.016\%$ from $10^{-4}$ on. In the blob in treacle the time study stops where the changes reach the iterative floor.
-In both, the iterative error rather than the discretisation bounds what can be verified.
+At the tolerances adopted here, the iterative error is small compared with the discretisation error in most cases where it was measured directly.
+An insufficiently tight tolerance can change this: in the blob in treacle, a tolerance of $10^{-6}$ instead of $10^{-8}$ changes the steady $u_y$ on L4 by $0.35\%$, half its last mesh change, and the time study is limited by the iterative floor (Section~\ref{sec:blob}).
+With the all-measure test, sweeps at fixed discretisation bound it well below the mesh changes (Table~\ref{tab:tol_sweeps}, Appendix~\ref{app:provenance}): from $10^{-4}$ to $10^{-8}$ the ring frequency-ratio error changes by at most $10^{-3}\%$, against $0.007\%$ between meshes 2 and 4; Robin--Neumann in the collapsible channel changes the maximum difference from the reference by $0.002\%$ of the peak between $10^{-4}$ and $10^{-5}$, against $0.35\%$ between fluid levels L3 and L4 \hl{[pending: FSI2 and FSI3 tolerance checks]}.
+The tolerance needed also depends on the algorithm: in the collapsible channel IQN-ILS needs $10^{-5}$ to agree with Robin--Neumann to $0.03\%$ of the peak, whereas Robin--Neumann changes by at most $0.016\%$ from $10^{-4}$ on.
 
 \emph{A converged-looking QoI can carry an accumulated coupling error.}
 This is the evidence for the recommendation of Section~\ref{sec:convergence_method}.
@@ -90,9 +88,11 @@ Accepted unconverged steps do not always matter: in the Mok lid-driven cavity th
 Without such repeats, neither outcome could have been known in advance.
 
 \emph{Internal agreement is not external verification.}
-IQN-ILS and Robin--Neumann agree to $4\times10^{-4}\%$ (ring added-mass frequency), $2.1\times10^{-4}$ (Womersley tube), $0.01\%$ (FSI1), $0.002\%$ (FSI3, L1) and $0.07\%$ (3-D pressure-pulse tube).
+IQN-ILS and Robin--Neumann agree to $4\times10^{-4}\%$ (ring added-mass frequency), $2.1\times10^{-4}$ (Womersley tube), \hl{[pending: FSI1 and 3-D tube with the reported set-ups]}.
 This is a consistency check of the two implementations, not a bound on the iterative error of either, since both can share an incomplete field solve and their discrete interface conditions differ, and it says nothing about the shared discretisation error.
-Conversely, a difference between couplings need not come from the coupling algorithm: the amplitude loss of IQN-ILS in the ring came from its zero-gradient interface pressure condition (Section~\ref{sec:ring}).
+Conversely, a difference between couplings need not come from the coupling algorithm.
+If the interface pressure condition~\eqref{eq:interface_pressure} is replaced by a zero normal gradient, the ring loses up to $2.1\%$ of its amplitude per period on L1 with IQN-ILS.
+This is an $O(h)$ error of that pressure condition, not of IQN-ILS: with condition~\eqref{eq:interface_pressure}, the two couplings agree to $0.001\%$ per period (Section~\ref{sec:ring}).
 Which coupling is cheaper is case dependent (IQN-ILS in the ring, FSI3 and, narrowly, the Womersley tube; Robin--Neumann, which converged without relaxation or quasi-Newton acceleration, in the 3-D tube).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -112,7 +112,7 @@ The issues found with the published values used are collected in Table~\ref{tab:
 		\toprule
 		Case & Issue & Consequence \\
 		\midrule
-		Turek--Hron FSI2/3 & Summary values of~\citet{Turek2006} differ from the Featflow tables~\citep{FeatflowFSI,Turek2010} (FSI3 drag amplitude $-18\%$); Featflow level 3$\to$4 changes 1.6--4.5\% (FSI3), 0.9--2.6\% (FSI2) & Choice of source changes conclusions; FSI3 reference uncertain by 3--5\% in $u_x$ and force amplitudes, non-monotone over levels 2--4; apart from the frequency, our FSI2 L3 differs from the level-4 table by $0.9$--$1.5$ times its level 3$\to$4 change, in the same direction \\
+		Turek--Hron FSI2/3 & Summary values of~\citet{Turek2006} differ from the Featflow tables~\citep{FeatflowFSI,Turek2010} (FSI3 drag amplitude $-18\%$); Featflow level 3$\to$4 changes 1.6--4.5\% (FSI3), 0.9--2.6\% (FSI2) & Choice of source changes conclusions; the FSI3 values are non-monotone over levels 2--4, so their error is not quantified; apart from the frequency, our FSI2 L3 differs from the level-4 table by $0.9$--$1.5$ times its level 3$\to$4 change, in the same direction \\
 		3-D pressure-pulse tube & Independent references use BDF1, $\Delta t = 10^{-4}\,\mathrm{s}$, without time-step studies; peaks 20--25\% below BDF2 values; figure-digitised & BDF1 in solids4foam reproduces 92--115\% of the gap; an independent Kratos solution with BDF1 lies between the published peaks \\
 		Mok lid-driven cavity & Two inconsistent problem definitions; mesh-dependent openings; no convincing convergence studies; the Kratos tutorial example moves the group-B openings & No published value can be treated as correct; an independent Kratos solution with fixed openings agrees with solids4foam to $\approx1\%$ ($2.5\%$ in the trough with the outlets matched), and the finest solutions of both codes lie above both published group-B peaks \\
 		Collapsible channel & Published problem has a massless wall, on which partitioned coupling fails at small $\Delta t$ and $h$ & Modified problem (wall density, no pre-stress) with a regenerated reference \\
@@ -149,7 +149,7 @@ The toolchain therefore belongs in the verification matrix, and cross-platform r
 A common way of supporting an FSI code is a figure or table showing agreement with a published benchmark value at one or two resolutions.
 The present studies suggest that such agreement is weak evidence, and that a verification claim should state at least five things, each of which mattered at least once in this suite:
 (i) the reference, its source and its category, since two published sets of FSI3 values differ by $18\%$ in one QoI (Section~\ref{sec:published_reliability});
-(ii) at least three levels for each error source, with space and time refined separately, since further levels changed the conclusions drawn from two or three in FSI1, FSI3 and the 3-D pressure-pulse tube (Section~\ref{sec:cross_convergence});
+(ii) at least three levels for each error source, with space and time refined separately, since further levels changed the conclusions drawn from two or three in FSI3 and the 3-D pressure-pulse tube (Section~\ref{sec:cross_convergence});
 (iii) several QoI types, with the claim limited by the slowest-converging one;
 (iv) the iterative error, namely the form of the coupling convergence test, the residual reduction at acceptance and a tolerance check at the finest resolution, since a test normalised by a large total quantity can accept unconverged steps (Section~\ref{sec:iterative_errors});
 and (v) the code version, toolchain and platform, with cross-platform, decomposition and symmetry checks, since two of the defects found here could not be seen on a single platform or a single mesh level.
@@ -178,7 +178,7 @@ The requirement is not a fixed matrix of studies but the principle of Section~\r
 
 \emph{Extended suite.}\label{sec:extended_suite}
 The extended suite does not establish formal order, which the core suite does more cheaply and reliably, but tests whether that accuracy carries over to three dimensions, complex geometry, large mesh motion and slowly converging QoIs: self-excited oscillation and its tolerance-sensitive lift amplitude (FSI2, FSI3), three-dimensional wave propagation with added mass and time-step-sensitive QoI definitions (3-D tube), steady external flow (beam in cross-flow), a realistic geometry with steady-state iterative error (Hessenthaler flap), and the interface force balance in viscous large-deformation flow (blob in treacle).
-Turek--Hron FSI2 and FSI3 belong here despite being two-dimensional, since their slowest QoIs need resolutions well beyond the core suite and the Featflow FSI3 table carries a $3$--$5\%$ uncertainty in $u_x$ and the force amplitudes.
+Turek--Hron FSI2 and FSI3 belong here despite being two-dimensional, since their slowest QoIs need resolutions well beyond the core suite and the Featflow FSI3 values still change by up to $4.5\%$ between levels 3 and 4.
 Published values should be quoted with their source and reference category, and agreement with them should not be presented as verification without self-convergence evidence.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

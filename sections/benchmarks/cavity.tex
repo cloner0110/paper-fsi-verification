@@ -10,7 +10,7 @@
 \end{figure}
 
 \paragraph{Problem and purpose.}
-Steady channel flow over a cavity with a flexible floor~\citep{Tukovic2018}, derived from a fluid benchmark~\citep{Juretic2010}, is the only steady internal-flow problem in the suite; the large floor deformation ($u_y \approx -0.24\,\mathrm{m}$) strongly skews the fluid cells next to the clamped ends of the plate.
+Steady channel flow over a cavity with a flexible floor~\citep{Tukovic2018}, derived from a fluid benchmark~\citep{Juretic2010}, tests steady coupling at large deformation; the floor deflection ($u_y \approx -0.24\,\mathrm{m}$) strongly skews the fluid cells next to the clamped ends of the plate.
 A channel of height $1\,\mathrm{m}$ passes over a cavity whose floor is an elastic plate, $4\,\mathrm{m}$ long and $0.4\,\mathrm{m}$ thick, clamped at both ends and traction free underneath (Fig.~\ref{fig:cavity_geom_v}).
 The inflow is parabolic with a mean of $1\,\mathrm{m/s}$ (peak $1.5\,\mathrm{m/s}$), the outlet has $p = 0$ and a zero normal velocity gradient, and the other walls are no-slip; the fluid has $\rho_F = 1\,\mathrm{kg/m^3}$ and $\nu_F = 0.01\,\mathrm{m^2/s}$, so $Re = 100$ on the channel height and mean inlet velocity.
 The plate is St Venant--Kirchhoff ($E_S = 500\,\mathrm{Pa}$, $\nu_S = 0.4$, $\rho_S = 1000\,\mathrm{kg/m^3}$) in plane strain.
@@ -21,21 +21,20 @@ The continuity face flux is interpolated with skew correction, and the deformed 
 
 \paragraph{Reference solution.}
 The published values of~\citet{Tukovic2018} come from an earlier version of the same code family and are read from a figure, so they are not used as the reference (see Key findings).
-The reference is a partitioned solution with codes that share no component with solids4foam: the vertex-based finite volume solver of SU2~\citep{Economon2016,Economon2020} for the fluid, CalculiX~\citep{Dhondt2004} for the plate (C3D8I hexahedra with geometric nonlinearity, which is exactly St Venant--Kirchhoff, so there is no model-form difference) and preCICE with IQN-ILS for the coupling (\texttt{paper-data/cavity\_su2\_calculix/}).
-It was computed blind, before any solids4foam result was consulted (documented in the data package).
+Two independent solutions, treated on an equal footing, serve as references. The first is a partitioned solution with codes that share no component with solids4foam: the vertex-based finite volume solver of SU2~\citep{Economon2016,Economon2020} for the fluid, CalculiX~\citep{Dhondt2004} for the plate (C3D8I hexahedra with geometric nonlinearity, which is exactly St Venant--Kirchhoff, so there is no model-form difference) and preCICE with IQN-ILS for the coupling (\texttt{paper-data/cavity\_su2\_calculix/}).
 It uses the fluid mesh of the case refined by factors 1 to 16 ($\Delta x = 0.1$ to $0.00625\,\mathrm{m}$; 1\,688 to 432\,128 fluid cells), with the plate refined with it, and pseudo-time steps that change the steady values by less than $2\times10^{-5}$ relative.
 Its $F_y$ converges at an observed order of about three, stable over three successive triples (GCI $0.001\%$), and its $u_y$, not monotone on the three coarsest levels, at $1.14$ on the three finest (GCI $0.046\%$; limits in Table~\ref{tab:cavity_refs}).
-Neither order is the formal value of two, so these GCIs are provisional; hence, this reference is categorised as B, with a provisional uncertainty of about $0.05\%$ in $u_y$ and $0.001\%$ in $F_y$.
-A monolithic ALE finite element solution, implemented by AI agents under co-author supervision using FEniCSx (Appendix~\ref{app:independent}; \texttt{paper-data/fenicsx\_cavityflexiblebottom/}), is supporting evidence: on four levels with the solids4foam spacings it converges to limits within $0.006\%$ ($u_y$) and $0.0003\%$ ($F_y$) of those of SU2--CalculiX.
-A COMSOL solution by a co-author (P1--P1 and P2--P2 fluid elements; \texttt{paper-data/comsol\_cavityflexiblebottom/}) has, with COMSOL's default outlet, a $u_y$ limit $0.2\%$ smaller in magnitude; its $F_y$, integrated over the deformed interface, is $5.243\,\mathrm{N/m}$ in magnitude with the default outlet and $5.257\,\mathrm{N/m}$ with COMSOL's normal-flow outlet, which is closer to the benchmark's outlet \hl{[pending: COMSOL normal-flow sequence in paper-data]}.
+Neither order is the formal value of two, so these GCIs are provisional.
+The second is a monolithic ALE finite element solution, implemented by AI agents under co-author supervision using FEniCSx (Appendix~\ref{app:independent}; \texttt{paper-data/fenicsx\_cavityflexiblebottom/}), on four levels with the same spacings as ours; its observed orders are $1.28$ ($u_y$) and $2.18$ ($F_y$).
+The limits of the two solutions agree to $0.006\%$ in $u_y$ and $0.0003\%$ in $F_y$; hence, this reference is categorised as B.
+\hl{[pending: COMSOL solution with the normal-flow outlet, the closest to the outlet condition of the benchmark]}
 Further solutions (a same-lineage quasi-monolithic solution, ANSYS and the original code of~\citet{Tukovic2018}) are archived with the data.
 
 \paragraph{Verification results.}
 Both QoIs converge monotonically at observed orders near two ($1.89$ and $1.93$ for $u_y$, $2.01$ and $1.86$ for $F_y$), and the Richardson values from the three finest levels (Tables~\ref{tab:cavity_refs} and~\ref{tab:refvals_other}) carry GCIs of $0.35\%$ and $0.045\%$.
 Tightening the coupling, fluid and solid tolerances on L4 changes both QoIs by less than $10^{-5}$ relative.
 The weak dependence of the steady state on the pseudo-time step, through the pressure--velocity coupling, vanishes rapidly under refinement ($0.18\%$, $0.03\%$ and $0.001\%$ in $F_y$ on L1--L3 when $\Delta t$ is reduced to $0.0625\,\mathrm{s}$) and changes the extrapolated values by at most $0.003\%$.
-The extrapolated limits agree with SU2--CalculiX to $0.013\%$ ($u_y$) and $0.006\%$ ($F_y$), and with FEniCSx to $0.006\%$ in both (Table~\ref{tab:cavity_refs}): well within our GCIs and, in $u_y$, within the reference uncertainty; in $F_y$ the difference is six times the provisional SU2--CalculiX GCI but seven times smaller than our own.
-As the three solutions agree to $0.013\%$ in $u_y$, the $0.2\%$ COMSOL difference lies on the COMSOL side, and its $F_y$ agrees to $0.02\%$ only with the outlet closer to the benchmark's.
+Our extrapolated limits differ from those of SU2--CalculiX by $0.013\%$ in $u_y$ and $0.006\%$ in $F_y$, and from those of FEniCSx by $0.006\%$ in both (Table~\ref{tab:cavity_refs}); all four differences are smaller than our GCIs of $0.35\%$ and $0.045\%$.
 
 \begin{table}[htbp]
 	\centering
@@ -49,7 +48,7 @@ As the three solutions agree to $0.013\%$ in $u_y$, the $0.2\%$ COMSOL differenc
 		\midrule
 		solids4foam, partitioned & -- & $-0.240529$ & 1.93 & $-5.258119$ & 1.86 \\
 		SU2--CalculiX, partitioned & reference & $-0.240559$ & 1.14 & $-5.257784$ & 3.07 \\
-		FEniCSx, monolithic & supporting & $-0.240544$ & 1.28 & $-5.257801$ & 2.18 \\
+		FEniCSx, monolithic & reference & $-0.240544$ & 1.28 & $-5.257801$ & 2.18 \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -57,5 +56,5 @@ As the three solutions agree to $0.013\%$ in $u_y$, the $0.2\%$ COMSOL differenc
 \paragraph{Key findings.}
 A small GCI from one code does not establish that its limit is correct: with a plain linear interpolation of the continuity flux on the deformed mesh, four levels give a falsely tight force limit, $0.05\%$ from the independent solutions, which only those solutions expose (Appendix~\ref{app:lessons}).
 The integrated force is insensitive to the constitutive law of the plate, whereas the displacement distinguishes laws that differ by a few per cent at these strains.
-The published values of~\citet{Tukovic2018}, scaled from their $0.05\,\mathrm{m}$ depth (as confirmed by its first author), agree with our $F_y$ to $0.02\%$ but have a $4.3\%$ larger displacement; the original code, rebuilt and run on this case\footnote{The foam-extend-4.0 fluid--solid interaction toolkit, \url{https://openfoamwiki.net/images/d/d6/Fsi_40.tar.gz}; build notes, case generator and results in \texttt{paper-data/cavity\_tukovic\_fsi40/}.}, converges to our limits with its St Venant--Kirchhoff plate, and none of its other plate formulations reproduces the published displacement.
-Agreement in an integrated interface force therefore does not establish that a reference solved the same structural problem, and a comparison should report both a force and a displacement.
+The published values of~\citet{Tukovic2018}, scaled from their $0.05\,\mathrm{m}$ depth (as confirmed by its first author), agree with our $F_y$ to $0.02\%$ but have a $4.3\%$ larger displacement; the independent solutions and the original code run on this case\footnote{The foam-extend-4.0 fluid--solid interaction toolkit, \url{https://openfoamwiki.net/images/d/d6/Fsi_40.tar.gz}; build notes, case generator and results in \texttt{paper-data/cavity\_tukovic\_fsi40/}.} agree closely with the present displacement, and the reason for the difference from the published one has not been identified.
+Agreement in an integrated interface force therefore does not imply agreement in the displacement, and a comparison should report both.

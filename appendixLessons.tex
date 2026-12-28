@@ -144,8 +144,8 @@ The mathematical content that the tables cannot carry follows them; the evidence
 		non-conformal transfer sees a gap; load error not reduced by refinement &
 		check geometry fidelity before the study \\
 		Pressure next to the interface (MMS) &
-		first order in the row of cells at the interface; second order elsewhere &
-		boundary pressure without the tangential increment on non-orthogonal cells; normal velocity derivative taken half a cell from the wall; a smaller part inherent to one-sided wall derivatives &
+		first order in the row of cells at the interface; order $1.9$ or better elsewhere (fluid alone) &
+		boundary pressure without the tangential increment on non-orthogonal cells; normal velocity derivative taken half a cell from the wall; a smaller part attributed to one-sided wall derivatives &
 		exact fields in the discrete operators; fixed orthogonal and fixed tilted walls; an unmodified solver &
 		field-wide norms hide it; correcting it reduces the row error by a factor of $4.6$ on $n = 128$ &
 		report near-boundary norms; evaluate boundary values at the face centre and derivatives at the wall \\
@@ -249,8 +249,7 @@ Under a mixed velocity condition with zero value fraction and a fixed pressure, 
 
 \paragraph{Boundary non-orthogonality.}
 A moving-wall velocity condition whose non-orthogonal correction vanishes leaves a viscous traction error of about $\nu\tan\theta\,|\partial\bb{v}/\partial\tau|$, with $\theta$ the non-orthogonality angle and $\tau$ the wall tangent, which does not vanish under refinement at fixed $\theta$ and is zero when the wall velocity is uniform along the wall.
-In the same way, a fixed-gradient boundary pressure $p_b = p_P + g\,\hat{\bb{n}}\cdot\bb{d}$ omits $\bb{k}\cdot\nabla p$; on a tilting interface $|\bb{k}| = O(h)$, so the boundary pressure and the traction are first order.
-Adding the term to the traction alone halves the error but leaves it first order, and adding it to the fluid boundary pressure alone excites a near-wall pressure--velocity mode: the pressure gradient of the momentum equation, the momentum-interpolated face flux and the viscous flux need one shared non-orthogonal boundary reconstruction.
+In the same way, a fixed-gradient boundary pressure $p_b = p_P + g\,\hat{\bb{n}}\cdot\bb{d}$ omits $\bb{k}\cdot\nabla p$, which contributes to the first-order pressure error in the cells next to a tilting interface (Section~\ref{sec:mms_fsi}).
 
 \paragraph{Coupling residual measures.}
 An audit of the solver logs (\texttt{paper-data/r1\_audit/}) found steps accepted by the either-measure test with $r_1$ above the tolerance in every audited benchmark: $21$--$36\%$ of the steps of the ring added-mass problem, about $31\%$ of the 3-D pressure-pulse tube, almost every step of the uniform Turek--Hron families and of the Robin--Neumann Womersley runs, and, in steady problems, steps with no reduction of the interface mismatch.

@@ -205,18 +205,20 @@ The frequently quoted Turek--Hron FSI3 values differ from the detailed reference
 Of the ten problems without an exact reference, four have an independently converged reference, and only two of these are published values.
 
 \paragraph{Agreement on coarse meshes can mislead.}
-The FSI3 displacements agree with an independent reference to $0.2\%$ on the coarsest of three levels but only to $1\%$ in $u_x$ on $3.8\times10^5$ fluid cells, where regenerating a mesh of comparable resolution changes $u_x$ by more than the last refinement step; they are not resolved to the level of their difference from the reference.
+The FSI3 displacements agree with an independent reference to $0.2\%$ on the coarsest of three levels but only to $1\%$ in $u_x$ on $3.8\times10^5$ fluid cells, and $u_x$ does not converge monotonically; they are not resolved to the level of their difference from the reference.
 The peak displacement of the three-dimensional tube is not monotone on three levels, and only a fourth, with $8.2\times10^{6}$ fluid cells, shows its change falling to $0.07\%$.
 
 \paragraph{An exact solution at finite deformation exposes errors that comparisons cannot.}
 The manufactured solution, with a finite-strain continuum solid, normal and tangential interface motion and constant fluid viscosity, revealed an $O(h^2/\Delta t)$ error in the outlet face flux of the fluid and first-order errors in the start-up and the deformed traction area of the solid, none of which the linear exact problems or the published comparisons had shown.
-Fluid-only and solid-only calculations traced them to the field solvers rather than to the coupling; with them removed, both partitioned couplings converge at close to second order under combined space--time refinement, except the fluid pressure on the interface faces, which converges at about first order for a reason not yet identified.
+Fluid-only and solid-only calculations traced them to the field solvers rather than to the coupling; with them removed, the velocity, the solid fields and the interface traction converge at close to second order under combined space--time refinement with all three partitioned couplings.
+The overall fluid pressure converges at about $1.6$, as it is not yet in its asymptotic range on these meshes: in fluid-only calculations on finer meshes it converges at $1.9$ or better away from the interface.
+In the row of cells next to the interface it converges at about first order, an error traced mainly to the boundary treatment of the wall cells (Section~\ref{sec:mms_fsi}).
 
 \paragraph{Where the reference is exact or independently converged, the code converges as designed.}
 The ring frequency error at a practical resolution is the phase error of the second-order time integration, the finest Womersley amplitudes lie within $0.12\%$ of the exact solution, and the extrapolated flexible-bottom cavity solution agrees with two independent limits to within $0.013\%$ in the displacement and $0.006\%$ in the force, well inside its own discretisation uncertainty.
 
 \paragraph{The iterative error must be measured, not assumed.}
-A coupling test that accepts a step when either of two residual measures meets the tolerance accepted unconverged steps in every audited benchmark, and in a quasi-steady case produced a drift larger than the spatial differences under study that a steadiness check did not detect.
+A coupling test that accepts a step when either of two residual measures meets the tolerance can accept unconverged steps, and in a quasi-steady case produced a drift larger than the spatial differences under study that a steadiness check did not detect.
 Requiring every measure to meet the tolerance, with tolerance sweeps at fixed discretisation, controls it.
 
 \paragraph{An open, tiered suite makes rigorous verification routine.}
