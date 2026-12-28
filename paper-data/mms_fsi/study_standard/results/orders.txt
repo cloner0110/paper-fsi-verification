@@ -1,0 +1,108 @@
+written V-R
+written V-R
+written V-A
+written V-A
+written G-R
+written G-R
+written G-A
+written G-A
+written S-R
+written S-R
+written S-A
+written S-A
+written F-R
+written F-R
+written U-R
+written U-R
+written U-A
+written U-A
+time V-R U orders 1.808 1.850 1.911 1.724 | fine dt 0.01 -> 0.000625 | last diff 2.443878e-05
+time V-R p orders 1.770 1.843 2.006 2.289 | fine dt 0.01 -> 0.000625 | last diff 4.246402e-05
+time V-R D orders 1.899 1.962 1.987 1.994 | fine dt 0.01 -> 0.000625 | last diff 3.692521e-06
+time V-R Us orders 1.889 1.997 2.001 1.978 | fine dt 0.01 -> 0.000625 | last diff 2.193474e-05
+time V-R intTrac orders 2.066 1.987 1.984 1.926 | fine dt 0.01 -> 0.000625 | last diff 8.570334e-05
+time V-A U orders 1.808 1.850 1.911 1.723 | fine dt 0.01 -> 0.000625 | last diff 2.445591e-05
+time V-A p orders 1.770 1.842 2.021 2.186 | fine dt 0.01 -> 0.000625 | last diff 4.518952e-05
+time V-A D orders 1.899 1.962 1.987 1.994 | fine dt 0.01 -> 0.000625 | last diff 3.693497e-06
+time V-A Us orders 1.889 1.997 2.001 1.975 | fine dt 0.01 -> 0.000625 | last diff 2.198903e-05
+time V-A intTrac orders 2.066 1.987 2.004 1.768 | fine dt 0.01 -> 0.000625 | last diff 9.431706e-05
+time G-R U orders 1.808 1.850 1.922 1.963 | fine dt 0.01 -> 0.000625 | last diff 2.054383e-05
+time G-R p orders 1.768 1.827 1.925 1.961 | fine dt 0.01 -> 0.000625 | last diff 5.711942e-05
+time G-R D orders 1.899 1.962 1.988 1.996 | fine dt 0.01 -> 0.000625 | last diff 3.686722e-06
+time G-R Us orders 1.889 1.998 2.004 2.002 | fine dt 0.01 -> 0.000625 | last diff 2.151816e-05
+time G-R intTrac orders 2.066 1.988 1.990 2.001 | fine dt 0.01 -> 0.000625 | last diff 8.094318e-05
+time G-A U orders 1.808 1.850 1.923 1.961 | fine dt 0.01 -> 0.000625 | last diff 2.056694e-05
+time G-A p orders 1.768 1.826 1.920 1.978 | fine dt 0.01 -> 0.000625 | last diff 5.665413e-05
+time G-A D orders 1.899 1.962 1.987 1.996 | fine dt 0.01 -> 0.000625 | last diff 3.687094e-06
+time G-A Us orders 1.889 1.998 2.004 2.003 | fine dt 0.01 -> 0.000625 | last diff 2.152050e-05
+time G-A intTrac orders 2.066 1.990 1.976 2.079 | fine dt 0.01 -> 0.000625 | last diff 7.731855e-05
+time S-R U orders 1.816 1.861 1.906 1.684 | fine dt 0.01 -> 0.000625 | last diff 2.493041e-05
+time S-R p orders 1.754 1.817 2.019 2.298 | fine dt 0.01 -> 0.000625 | last diff 4.166592e-05
+time S-R D orders 1.898 1.961 1.989 1.989 | fine dt 0.01 -> 0.000625 | last diff 3.710358e-06
+time S-R Us orders 1.880 1.993 2.005 1.969 | fine dt 0.01 -> 0.000625 | last diff 2.218221e-05
+time S-R intTrac orders 2.068 1.991 1.978 1.912 | fine dt 0.01 -> 0.000625 | last diff 8.592079e-05
+time S-A U orders 1.811 1.845 1.913 1.713 | fine dt 0.01 -> 0.000625 | last diff 2.462878e-05
+time S-A p orders 1.758 1.857 1.961 2.256 | fine dt 0.01 -> 0.000625 | last diff 4.448200e-05
+time S-A D orders 1.899 1.962 1.988 1.994 | fine dt 0.01 -> 0.000625 | last diff 3.692754e-06
+time S-A Us orders 1.888 1.996 2.002 1.976 | fine dt 0.01 -> 0.000625 | last diff 2.199388e-05
+time S-A intTrac orders 2.068 1.980 2.000 1.858 | fine dt 0.01 -> 0.000625 | last diff 8.915652e-05
+time F-R U orders 1.794 1.854 | fine dt 0.01 -> 0.0025 | last diff 3.142325e-04
+time F-R p orders 1.752 1.819 | fine dt 0.01 -> 0.0025 | last diff 8.124913e-04
+time F-R D orders 1.898 1.961 | fine dt 0.01 -> 0.0025 | last diff 5.797045e-05
+time F-R Us orders 1.881 1.993 | fine dt 0.01 -> 0.0025 | last diff 3.504405e-04
+time F-R intTrac orders 2.078 1.996 | fine dt 0.01 -> 0.0025 | last diff 1.274812e-03
+time U-R U orders 1.794 1.853 1.916 1.717 | fine dt 0.01 -> 0.000625 | last diff 2.534131e-05
+time U-R p orders 1.754 1.837 2.022 2.389 | fine dt 0.01 -> 0.000625 | last diff 3.762724e-05
+time U-R D orders 1.898 1.961 1.987 1.990 | fine dt 0.01 -> 0.000625 | last diff 3.682257e-06
+time U-R Us orders 1.881 1.992 1.998 1.966 | fine dt 0.01 -> 0.000625 | last diff 2.246948e-05
+time U-R intTrac orders 2.078 1.994 1.984 1.878 | fine dt 0.01 -> 0.000625 | last diff 8.780669e-05
+time U-A U orders 1.794 1.853 1.916 | fine dt 0.01 -> 0.00125 | last diff 8.328724e-05
+time U-A p orders 1.756 1.835 2.028 | fine dt 0.01 -> 0.00125 | last diff 1.965642e-04
+time U-A D orders 1.898 1.961 1.986 | fine dt 0.01 -> 0.00125 | last diff 1.463122e-05
+time U-A Us orders 1.881 1.992 1.998 | fine dt 0.01 -> 0.00125 | last diff 8.780967e-05
+time U-A intTrac orders 2.078 1.991 1.995 | fine dt 0.01 -> 0.00125 | last diff 3.209925e-04
+space V-R U n 128 err 6.189e-04 orders 1.56 1.74 1.95 | dt halving change -0.7%
+space V-R p n 128 err 9.325e-04 orders 2.20 1.76 1.74 | dt halving change -0.7%
+space V-R D n 128 err 2.320e-05 orders 2.31 2.32 2.25 | dt halving change -6.2%
+space V-R Us n 128 err 1.691e-04 orders 2.71 2.24 2.09 | dt halving change -2.9%
+space V-R intTrac n 128 err 9.904e-04 orders 2.18 1.96 1.87 | dt halving change -3.4%
+space V-A U n 128 err 6.189e-04 orders 1.56 1.74 1.95 | dt halving change -0.7%
+space V-A p n 128 err 9.327e-04 orders 2.20 1.76 1.74 | dt halving change -0.7%
+space V-A D n 128 err 2.320e-05 orders 2.31 2.32 2.25 | dt halving change -6.2%
+space V-A Us n 128 err 1.691e-04 orders 2.72 2.24 2.09 | dt halving change -2.9%
+space V-A intTrac n 128 err 9.898e-04 orders 2.18 1.96 1.87 | dt halving change -3.6%
+space G-R U n 128 err 6.345e-04 orders 1.97 1.94 2.05 | dt halving change -0.0%
+space G-R p n 128 err 8.924e-04 orders 2.07 1.64 1.55 | dt halving change -2.0%
+space G-R D n 128 err 2.323e-05 orders 2.30 2.33 2.26 | dt halving change -6.2%
+space G-R Us n 128 err 1.701e-04 orders 2.69 2.27 2.13 | dt halving change -2.6%
+space G-R intTrac n 128 err 1.018e-03 orders 1.18 1.68 2.02 | dt halving change -2.3%
+space G-A U n 128 err 6.345e-04 orders 1.97 1.94 2.05 | dt halving change 0.0%
+space G-A p n 128 err 8.913e-04 orders 2.07 1.63 1.55 | dt halving change -2.1%
+space G-A D n 128 err 2.323e-05 orders 2.30 2.33 2.26 | dt halving change -6.2%
+space G-A Us n 128 err 1.701e-04 orders 2.69 2.27 2.13 | dt halving change -2.6%
+space G-A intTrac n 128 err 1.014e-03 orders 1.18 1.68 2.02 | dt halving change -2.5%
+space S-R U n 128 err 6.126e-04 orders 1.56 1.74 1.97 | dt halving change -0.6%
+space S-R p n 128 err 9.313e-04 orders 2.20 1.76 1.73 | dt halving change -0.5%
+space S-R D n 128 err 2.318e-05 orders 2.31 2.32 2.25 | dt halving change -6.3%
+space S-R Us n 128 err 1.689e-04 orders 2.72 2.24 2.09 | dt halving change -2.9%
+space S-R intTrac n 128 err 9.883e-04 orders 2.18 1.96 1.87 | dt halving change -3.4%
+space S-A U n 128 err 6.179e-04 orders 1.56 1.74 1.95 | dt halving change -0.7%
+space S-A p n 128 err 9.271e-04 orders 2.20 1.76 1.74 | dt halving change -0.9%
+space S-A D n 128 err 2.319e-05 orders 2.31 2.32 2.25 | dt halving change -6.2%
+space S-A Us n 128 err 1.689e-04 orders 2.72 2.24 2.09 | dt halving change -2.9%
+space S-A intTrac n 128 err 9.891e-04 orders 2.18 1.96 1.87 | dt halving change -3.4%
+space F-R U n 64 err 2.796e-03 orders 1.92 1.92 | dt halving change 0.0%
+space F-R p n 64 err 2.451e-03 orders 2.10 1.65 | dt halving change -0.1%
+space F-R D n 64 err 1.136e-04 orders 2.29 2.32 | dt halving change -1.0%
+space F-R Us n 64 err 7.862e-04 orders 2.67 2.22 | dt halving change -0.6%
+space F-R intTrac n 64 err 4.694e-03 orders 1.12 1.60 | dt halving change -0.4%
+space U-R U n 128 err 6.487e-04 orders 1.56 1.74 1.95 | dt halving change -1.0%
+space U-R p n 128 err 9.179e-04 orders 2.19 1.77 1.71 | dt halving change -0.3%
+space U-R D n 128 err 2.363e-05 orders 2.30 2.31 2.24 | dt halving change -6.1%
+space U-R Us n 128 err 1.780e-04 orders 2.70 2.20 2.07 | dt halving change -3.4%
+space U-R intTrac n 128 err 1.101e-03 orders 2.08 1.91 1.90 | dt halving change -3.2%
+space U-A U n 64 err 2.506e-03 orders 1.56 1.74 | dt halving change -3.0%
+space U-A p n 64 err 2.996e-03 orders 2.20 1.77 | dt halving change 3.8%
+space U-A D n 64 err 1.114e-04 orders 2.30 2.31 | dt halving change -1.5%
+space U-A Us n 64 err 7.449e-04 orders 2.70 2.20 | dt halving change -2.1%
+space U-A intTrac n 64 err 4.106e-03 orders 2.09 1.91 | dt halving change -3.8%

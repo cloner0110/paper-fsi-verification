@@ -45,8 +45,6 @@ Hessenthaler,L1 t=0-45 s,,14 h,24,UCD Sonic,
 Hessenthaler,L2,,8-19 h,24,UCD Sonic,
 Hessenthaler,L3 zero gradient,,37 h,48,UCD Sonic,1.8e3 core-h
 Hessenthaler,L3 acceleration,,54 h,48,UCD Sonic,2.6e3 core-h incl. steps at iteration limit
-manufacturedSolutionFSI,Aitken n128,dt 6.25e-4 s,3969 s,8,UCD Sonic,mms_fsi/study_2026-12/results/coupling.csv
-manufacturedSolutionFSI,Aitken n128,dt 2.5e-3 s,3148 s,4,UCD Sonic,combined refinement
-manufacturedSolutionFSI,Robin-Neumann n128,dt 6.25e-4 s,767 s,8,UCD Sonic,full_pressure_reruns/mms_robin_neumann/coupling.csv
-manufacturedSolutionFSI,Robin-Neumann n128,dt 2.5e-3 s,418 s,4,UCD Sonic,combined refinement
-manufacturedSolutionFSI,Robin-Neumann reruns,25 runs including 4 Aitken checks,9.3 core-h,,UCD Sonic,Robin-Neumann runs alone 6.1 core-h
+manufacturedSolutionFSI,Aitken n128,dt 6.25e-4 s,3000 s,4,UCD Sonic,mms_fsi/study_standard/results/coupled_runs.txt (V-A)
+manufacturedSolutionFSI,Robin-Neumann n128,dt 6.25e-4 s,606 s,4,UCD Sonic,V-R
+manufacturedSolutionFSI,"space, time and combined studies",30 runs,11.8 core-h,,UCD Sonic,V-A and V-R

@@ -1,0 +1,25 @@
+V-R/n128_dt0.000625                    Fx 2.3e-07/0.20 Fy 6.7e-08/0.35 p_L2 4.9e-04/0.75 p_Linf 2.3e-03/0.65 intP_L2 1.5e-04/0.68 intP_Linf 2.1e-03/0.63 U_L2 3.4e-07/0.49
+V-A/n128_dt0.000625                    Fx 2.1e-05/0.80 Fy 3.8e-06/0.85 p_L2 1.3e-03/0.83 p_Linf 2.5e-03/0.79 intP_L2 9.9e-04/0.82 intP_Linf 3.1e-03/0.80 U_L2 3.6e-07/0.68
+G-R/n128_dt0.000625                    Fx 1.5e-07/0.14 Fy 2.6e-08/0.27 p_L2 1.1e-04/0.75 p_Linf 2.7e-05/0.71 intP_L2 6.0e-06/0.72 intP_Linf 3.0e-05/0.69 U_L2 1.2e-07/0.41
+G-A/n128_dt0.000625                    Fx 2.1e-05/0.81 Fy 3.8e-06/0.81 p_L2 1.2e-03/0.84 p_Linf 7.9e-04/0.81 intP_L2 1.4e-03/0.82 intP_Linf 2.0e-03/0.85 U_L2 1.8e-07/0.76
+V-R/n128_dt0.00125                     Fx 8.1e-07/0.03 Fy 1.5e-07/0.08 p_L2 4.6e-04/0.76 p_Linf 3.0e-03/0.69 intP_L2 9.8e-05/0.66 intP_Linf 1.1e-03/0.55 U_L2 9.8e-07/0.44
+V-A/n128_dt0.00125                     Fx 1.2e-05/0.78 Fy 2.4e-06/0.80 p_L2 9.9e-04/0.85 p_Linf 3.1e-03/0.81 intP_L2 8.4e-04/0.83 intP_Linf 1.8e-03/0.82 U_L2 1.0e-06/0.52
+G-R/n128_dt0.00125                     Fx 7.6e-07/0.02 Fy 8.4e-08/0.02 p_L2 1.4e-04/0.73 p_Linf 4.9e-05/0.76 intP_L2 4.3e-06/0.71 intP_Linf 7.4e-05/0.66 U_L2 1.8e-07/0.33
+IPfd-mwp-off/n64_dt0.00015625          p_L2 1.2e-04/0.80 p_Linf 1.1e-04/0.80 intP_L2 2.7e-04/0.79 intP_Linf 3.0e-04/0.80 U_L2 5.5e-07/0.55
+IPfd-mwp-off/n64_dt0.0003125           p_L2 9.8e-05/0.79 p_Linf 8.1e-05/0.80 intP_L2 2.0e-04/0.80 intP_Linf 1.9e-04/0.82 U_L2 8.2e-07/0.53
+IPfd-mwp-off/n64_dt0.000625            p_L2 8.5e-05/0.70 p_Linf 7.9e-05/0.74 intP_L2 1.8e-04/0.75 intP_Linf 1.7e-04/0.71 U_L2 9.7e-07/0.51
+IPfd-mwp/n64_dt0.00015625              p_L2 3.4e-03/0.73 p_Linf 5.4e-03/0.72 intP_L2 4.2e-03/0.74 intP_Linf 6.2e-03/0.73 U_L2 4.4e-07/0.56
+IPfd-mwp/n64_dt0.0003125               p_L2 2.7e-03/0.74 p_Linf 5.4e-03/0.69 intP_L2 2.9e-03/0.72 intP_Linf 6.1e-03/0.72 U_L2 6.5e-07/0.56
+IPfd-mwp/n64_dt0.000625                p_L2 2.3e-03/0.75 p_Linf 9.4e-03/0.68 intP_L2 2.6e-03/0.75 intP_Linf 8.7e-03/0.74 U_L2 9.0e-07/0.53
+IPfd-mwp-one/n64_dt0.00015625          p_L2 2.1e-04/0.79 p_Linf 2.1e-04/0.80 intP_L2 1.4e-04/0.78 intP_Linf 1.4e-04/0.81 U_L2 3.1e-07/0.53
+IPfd-mwp-one/n64_dt0.0003125           p_L2 1.4e-04/0.79 p_Linf 1.4e-04/0.79 intP_L2 9.4e-05/0.79 intP_Linf 9.1e-05/0.77 U_L2 4.5e-07/0.46
+IPfd-mwp-one/n64_dt0.000625            p_L2 1.3e-04/0.73 p_Linf 1.4e-04/0.77 intP_L2 9.0e-05/0.73 intP_Linf 8.9e-05/0.72 U_L2 5.4e-07/0.37
+FD-off/n64_dt0.00015625                p_L2 1.4e-04/0.80 p_Linf 7.6e-05/0.79 intP_L2 2.8e-04/0.78 intP_Linf 3.1e-04/0.80 U_L2 5.6e-07/0.54
+FD-off/n64_dt0.0003125                 p_L2 1.1e-04/0.79 p_Linf 1.3e-04/0.80 intP_L2 2.1e-04/0.79 intP_Linf 2.0e-04/0.82 U_L2 8.4e-07/0.54
+FD-off/n64_dt0.000625                  p_L2 9.4e-05/0.70 p_Linf 1.6e-04/0.76 intP_L2 1.9e-04/0.75 intP_Linf 1.9e-04/0.69 U_L2 1.0e-06/0.45
+FD-def/n64_dt0.00015625                p_L2 3.7e-03/0.73 p_Linf 5.3e-03/0.73 intP_L2 5.1e-03/0.74 intP_Linf 6.0e-03/0.73 U_L2 5.0e-07/0.56
+FD-def/n64_dt0.0003125                 p_L2 3.0e-03/0.74 p_Linf 4.5e-03/0.73 intP_L2 3.1e-03/0.74 intP_Linf 5.1e-03/0.73 U_L2 7.4e-07/0.51
+FD-def/n64_dt0.000625                  p_L2 2.2e-03/0.76 p_Linf 5.8e-03/0.73 intP_L2 3.3e-03/0.74 intP_Linf 8.2e-03/0.74 U_L2 1.0e-06/0.52
+FD-one/n64_dt0.00015625                p_L2 2.0e-04/0.79 p_Linf 1.7e-04/0.80 intP_L2 1.8e-04/0.78 intP_Linf 2.0e-04/0.80 U_L2 3.7e-07/0.50
+FD-one/n64_dt0.0003125                 p_L2 1.4e-04/0.79 p_Linf 1.1e-04/0.77 intP_L2 1.2e-04/0.78 intP_Linf 1.3e-04/0.79 U_L2 5.5e-07/0.48
+FD-one/n64_dt0.000625                  p_L2 1.3e-04/0.70 p_Linf 1.1e-04/0.74 intP_L2 1.1e-04/0.75 intP_Linf 1.3e-04/0.76 U_L2 6.6e-07/0.39

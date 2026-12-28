@@ -1,0 +1,623 @@
+From 4aeda4e42aa15c8c2af3f4b051848f8bfd2fe4c3 Mon Sep 17 00:00:00 2001
+From: Philip Cardiff <philip.cardiff@ucd.ie>
+Date: Thu, 24 Dec 2026 11:03:58 +0000
+Subject: [PATCH 1/2] movingWallPressure, elasticWallPressure: optional
+ face-centre value on non-orthogonal wall cells
+
+A prescribed normal gradient gives the pressure at the projection of the
+cell centre on the face plane. The Gauss pressure gradient of the wall cell
+and the traction use it as the face-centre value, which omits k & grad(p)
+and leaves an O(1) error in the wall-cell pressure gradient on
+non-orthogonal cells. nonOrthogonalCorrection yes adds the increment; the
+default is unchanged.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ src/solids4FoamModels/Make/files.foamextend   |   1 +
+ src/solids4FoamModels/Make/files.openfoam     |   1 +
+ .../elasticWallPressureFvPatchScalarField.C   |  65 +++++++-
+ .../elasticWallPressureFvPatchScalarField.H   |  21 +++
+ .../movingWallPressureFvPatchScalarField.C    |  51 ++++++-
+ .../movingWallPressureFvPatchScalarField.H    |  18 +++
+ .../patchTangentialIncrement.C                | 144 ++++++++++++++++++
+ .../patchTangentialIncrement.H                |  72 +++++++++
+ 8 files changed, 363 insertions(+), 10 deletions(-)
+ create mode 100644 src/solids4FoamModels/numerics/patchTangentialIncrement/patchTangentialIncrement.C
+ create mode 100644 src/solids4FoamModels/numerics/patchTangentialIncrement/patchTangentialIncrement.H
+
+diff --git a/src/solids4FoamModels/Make/files.foamextend b/src/solids4FoamModels/Make/files.foamextend
+index 38ec875b2..9c5bd78b0 100644
+--- a/src/solids4FoamModels/Make/files.foamextend
++++ b/src/solids4FoamModels/Make/files.foamextend
+@@ -254,6 +254,7 @@ numerics/newAMIInterpolation/newAMIInterpolationName.C
+ numerics/newFvMeshSubset/newFvMeshSubset.C
+ numerics/orientedBoundBox/orientedBoundBox.C
+ numerics/patchCorrectionVectors/patchCorrectionVectors.C
++numerics/patchTangentialIncrement/patchTangentialIncrement.C
+ numerics/pointGaussLeastSquaresGrad/pointGaussLeastSquaresGrads.C
+ numerics/pointPointLeastSquaresVectors/pointPointLeastSquaresVectors.C
+ numerics/stabilisationModels/stabilisationModel/stabilisationModel.C
+diff --git a/src/solids4FoamModels/Make/files.openfoam b/src/solids4FoamModels/Make/files.openfoam
+index 10e5b9348..40ff224f2 100644
+--- a/src/solids4FoamModels/Make/files.openfoam
++++ b/src/solids4FoamModels/Make/files.openfoam
+@@ -252,6 +252,7 @@ numerics/newAMIInterpolation/newAMIInterpolationName.C
+ numerics/newFvMeshSubset/newFvMeshSubset.C
+ numerics/orientedBoundBox/orientedBoundBox.C
+ numerics/patchCorrectionVectors/patchCorrectionVectors.C
++numerics/patchTangentialIncrement/patchTangentialIncrement.C
+ 
+ numerics/pointPointLeastSquaresVectors/pointPointLeastSquaresVectors.C
+ numerics/rotation/RodriguesRotation.C
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallPressure/elasticWallPressureFvPatchScalarField.C b/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallPressure/elasticWallPressureFvPatchScalarField.C
+index ca51fdcce..e507bf006 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallPressure/elasticWallPressureFvPatchScalarField.C
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallPressure/elasticWallPressureFvPatchScalarField.C
+@@ -19,6 +19,7 @@ License
+ 
+ #include "elasticWallPressureFvPatchScalarField.H"
+ #include "wallNormalMomentum.H"
++#include "patchTangentialIncrement.H"
+ #include "addToRunTimeSelectionTable.H"
+ #include "volFields.H"
+ #include "surfaceFields.H"
+@@ -273,6 +274,8 @@ void elasticWallPressureFvPatchScalarField::resetRobinState()
+     secantDenField_ = 0.0;
+     viscousNormal_.setSize(patch().size(), 0.0);
+     viscousNormal_ = 0.0;
++    tangentialIncrement_.setSize(patch().size(), 0.0);
++    tangentialIncrement_ = 0.0;
+     prevDeltaPNorm_ = -1;
+     nDiverging_ = 0;
+ }
+@@ -316,7 +319,8 @@ elasticWallPressureFvPatchScalarField::elasticWallPressureFvPatchScalarField
+     constantHs_(-1.0),
+     hsControls_(),
+     hsUserPtr_(),
+-    viscousTerm_(true)
++    viscousTerm_(true),
++    nonOrthogonalCorrection_(false)
+ {
+     safeguardScale_ = 1.0;
+     resetRobinState();
+@@ -344,7 +348,8 @@ elasticWallPressureFvPatchScalarField::elasticWallPressureFvPatchScalarField
+     constantHs_(ptf.constantHs_),
+     hsControls_(ptf.hsControls_),
+     hsUserPtr_(),
+-    viscousTerm_(ptf.viscousTerm_)
++    viscousTerm_(ptf.viscousTerm_),
++    nonOrthogonalCorrection_(ptf.nonOrthogonalCorrection_)
+ {
+     if (ptf.hsUserPtr_.valid())
+     {
+@@ -382,7 +387,11 @@ elasticWallPressureFvPatchScalarField::elasticWallPressureFvPatchScalarField
+     constantHs_(dict.lookupOrDefault<scalar>("constantHs", -1.0)),
+     hsControls_(dict, constantHs_),
+     hsUserPtr_(),
+-    viscousTerm_(dict.lookupOrDefault<Switch>("viscousTerm", true))
++    viscousTerm_(dict.lookupOrDefault<Switch>("viscousTerm", true)),
++    nonOrthogonalCorrection_
++    (
++        dict.lookupOrDefault<Switch>("nonOrthogonalCorrection", false)
++    )
+ {
+     if (dict.found("value"))
+     {
+@@ -479,7 +488,8 @@ elasticWallPressureFvPatchScalarField::elasticWallPressureFvPatchScalarField
+     constantHs_(pivpvf.constantHs_),
+     hsControls_(pivpvf.hsControls_),
+     hsUserPtr_(),
+-    viscousTerm_(pivpvf.viscousTerm_)
++    viscousTerm_(pivpvf.viscousTerm_),
++    nonOrthogonalCorrection_(pivpvf.nonOrthogonalCorrection_)
+ {
+     if (pivpvf.hsUserPtr_.valid())
+     {
+@@ -507,7 +517,8 @@ elasticWallPressureFvPatchScalarField::elasticWallPressureFvPatchScalarField
+     constantHs_(pivpvf.constantHs_),
+     hsControls_(pivpvf.hsControls_),
+     hsUserPtr_(),
+-    viscousTerm_(pivpvf.viscousTerm_)
++    viscousTerm_(pivpvf.viscousTerm_),
++    nonOrthogonalCorrection_(pivpvf.nonOrthogonalCorrection_)
+ {
+     if (pivpvf.hsUserPtr_.valid())
+     {
+@@ -704,10 +715,52 @@ void elasticWallPressureFvPatchScalarField::updateCoeffs()
+         }
+     }
+ 
++    // The coefficients act on the value p_P + (n & d)*dp/dn, at the projection
++    // of the cell centre on the face plane, whereas the Robin condition holds
++    // for the face-centre pressure, which is larger by the tangential increment
++    if (nonOrthogonalCorrection_)
++    {
++        tangentialIncrement_ =
++            patchTangentialIncrement
++            (
++                patch(),
++                mesh.lookupObject<volScalarField>(fieldName)
++            );
++
++        this->rhs() -= tangentialIncrement_;
++    }
++
+     robinFvPatchField<scalar>::updateCoeffs();
+ }
+ 
+ 
++void elasticWallPressureFvPatchScalarField::evaluate
++(
++    const Pstream::commsTypes commsType
++)
++{
++    robinFvPatchField<scalar>::evaluate(commsType);
++
++    if (nonOrthogonalCorrection_)
++    {
++        Field<scalar>::operator+=(tangentialIncrement_);
++    }
++}
++
++
++tmp<scalarField> elasticWallPressureFvPatchScalarField::snGrad() const
++{
++    if (!nonOrthogonalCorrection_)
++    {
++        return robinFvPatchField<scalar>::snGrad();
++    }
++
++    return
++        (*this - tangentialIncrement_ - patchInternalField())
++       *patch().deltaCoeffs();
++}
++
++
+ void elasticWallPressureFvPatchScalarField::patchFlux
+ (
+     GeometricField<scalar, fvsPatchField, surfaceMesh>& flux,
+@@ -733,6 +786,8 @@ void elasticWallPressureFvPatchScalarField::write(Ostream& os) const
+     robinFvPatchScalarField::write(os);
+     os.writeKeyword("viscousTerm")
+         << viscousTerm_ << token::END_STATEMENT << nl;
++    os.writeKeyword("nonOrthogonalCorrection")
++        << nonOrthogonalCorrection_ << token::END_STATEMENT << nl;
+ #ifdef OPENFOAM_ORG
+     writeEntry(os, "prevPressure", prevPressure_);
+ #else
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallPressure/elasticWallPressureFvPatchScalarField.H b/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallPressure/elasticWallPressureFvPatchScalarField.H
+index c96ae1000..ae982077d 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallPressure/elasticWallPressureFvPatchScalarField.H
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallPressure/elasticWallPressureFvPatchScalarField.H
+@@ -92,6 +92,10 @@ Description
+     the interface flux, so that the converged flux is unchanged. viscousTerm
+     no gives the condition of solids4foam v2.4 and earlier, which omits V.
+ 
++    Non-orthogonal correction (nonOrthogonalCorrection, default no): the patch
++    value is that at the face centre, as in movingWallPressure, and the Robin
++    condition is applied to it.
++
+     Example:
+     \verbatim
+     interface
+@@ -253,6 +257,14 @@ class elasticWallPressureFvPatchScalarField
+         //  viscousTerm no
+         scalarField viscousNormal_;
+ 
++        //- Give the pressure at the face centre rather than at the projection
++        //  of the cell centre on the face plane
++        Switch nonOrthogonalCorrection_;
++
++        //- Tangential increment k & grad(p) from the last update; zero with
++        //  nonOrthogonalCorrection no
++        scalarField tangentialIncrement_;
++
+         //- Local solid wall thickness on the solid patch
+         mutable autoPtr<scalarField> solidThicknessPtr_;
+ 
+@@ -573,6 +585,15 @@ public:
+             ) const;
+ 
+ 
++        //- Evaluate the patch field
++        virtual void evaluate
++        (
++            const Pstream::commsTypes commsType = Pstream::commsTypes::blocking
++        );
++
++        //- Return the normal gradient
++        virtual tmp<scalarField> snGrad() const;
++
+         //- Write
+         virtual void write(Ostream&) const;
+ };
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/movingWallPressure/movingWallPressureFvPatchScalarField.C b/src/solids4FoamModels/fluidModels/fvPatchFields/movingWallPressure/movingWallPressureFvPatchScalarField.C
+index 4837e64bb..d0cf9a3fc 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/movingWallPressure/movingWallPressureFvPatchScalarField.C
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/movingWallPressure/movingWallPressureFvPatchScalarField.C
+@@ -25,6 +25,7 @@ License
+ #include "fvc.H"
+ #include "newMovingWallVelocityFvPatchVectorField.H"
+ #include "wallNormalMomentum.H"
++#include "patchTangentialIncrement.H"
+ #include "compatibilityFunctions.H"
+ 
+ // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+@@ -148,7 +149,8 @@ movingWallPressureFvPatchScalarField
+ )
+ :
+     fixedGradientFvPatchScalarField(p, iF),
+-    viscousTerm_(true)
++    viscousTerm_(true),
++    nonOrthogonalCorrection_(false)
+ {}
+ 
+ 
+@@ -161,7 +163,11 @@ movingWallPressureFvPatchScalarField
+ )
+ :
+     fixedGradientFvPatchScalarField(p, iF),
+-    viscousTerm_(dict.lookupOrDefault<Switch>("viscousTerm", true))
++    viscousTerm_(dict.lookupOrDefault<Switch>("viscousTerm", true)),
++    nonOrthogonalCorrection_
++    (
++        dict.lookupOrDefault<Switch>("nonOrthogonalCorrection", false)
++    )
+ {
+     fvPatchField<scalar>::operator=(patchInternalField());
+ }
+@@ -177,7 +183,8 @@ movingWallPressureFvPatchScalarField
+ )
+ :
+     fixedGradientFvPatchScalarField(ptf, p, iF, mapper),
+-    viscousTerm_(ptf.viscousTerm_)
++    viscousTerm_(ptf.viscousTerm_),
++    nonOrthogonalCorrection_(ptf.nonOrthogonalCorrection_)
+ {}
+ 
+ 
+@@ -189,7 +196,8 @@ movingWallPressureFvPatchScalarField
+ )
+ :
+     fixedGradientFvPatchScalarField(ptf),
+-    viscousTerm_(ptf.viscousTerm_)
++    viscousTerm_(ptf.viscousTerm_),
++    nonOrthogonalCorrection_(ptf.nonOrthogonalCorrection_)
+ {}
+ #endif
+ 
+@@ -202,7 +210,8 @@ movingWallPressureFvPatchScalarField
+ )
+ :
+     fixedGradientFvPatchScalarField(ptf, iF),
+-    viscousTerm_(ptf.viscousTerm_)
++    viscousTerm_(ptf.viscousTerm_),
++    nonOrthogonalCorrection_(ptf.nonOrthogonalCorrection_)
+ {}
+ 
+ 
+@@ -221,11 +230,43 @@ void movingWallPressureFvPatchScalarField::updateCoeffs()
+ }
+ 
+ 
++void movingWallPressureFvPatchScalarField::evaluate
++(
++    const Pstream::commsTypes commsType
++)
++{
++    fixedGradientFvPatchScalarField::evaluate(commsType);
++
++    // The fixed gradient gives the value at the projection of the cell centre
++    // on the face plane, C_P + n*(n & d): move it to the face centre. The
++    // normal gradient, and so the wall flux, is unchanged
++    if (nonOrthogonalCorrection_)
++    {
++#ifdef OPENFOAM_NOT_EXTEND
++        const word& fieldName = internalField().name();
++#else
++        const word& fieldName = dimensionedInternalField().name();
++#endif
++
++        Field<scalar>::operator+=
++        (
++            patchTangentialIncrement
++            (
++                patch(),
++                db().lookupObject<volScalarField>(fieldName)
++            )
++        );
++    }
++}
++
++
+ void movingWallPressureFvPatchScalarField::write(Ostream& os) const
+ {
+     fixedGradientFvPatchScalarField::write(os);
+     os.writeKeyword("viscousTerm")
+         << viscousTerm_ << token::END_STATEMENT << nl;
++    os.writeKeyword("nonOrthogonalCorrection")
++        << nonOrthogonalCorrection_ << token::END_STATEMENT << nl;
+ #ifdef OPENFOAM_ORG
+     writeEntry(os, "value", *this);
+ #else
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/movingWallPressure/movingWallPressureFvPatchScalarField.H b/src/solids4FoamModels/fluidModels/fvPatchFields/movingWallPressure/movingWallPressureFvPatchScalarField.H
+index 9da4bc53c..60bf2344c 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/movingWallPressure/movingWallPressureFvPatchScalarField.H
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/movingWallPressure/movingWallPressureFvPatchScalarField.H
+@@ -58,6 +58,7 @@ Usage
+     {
+         type            movingWallPressure;
+         viscousTerm     yes;    // optional, default yes
++        nonOrthogonalCorrection yes;    // optional, default no
+         value           uniform 0;
+     }
+     \endverbatim
+@@ -68,6 +69,14 @@ Usage
+     treatment, in which the predicted flux uses the gradient of the previous
+     update of the condition.
+ 
++    With nonOrthogonalCorrection yes the patch value is that at the face
++    centre: the increment k & grad(p), with k the tangential part of the vector
++    from the cell centre to the face centre, is added to the value p_P + g*(n &
++    d) of the fixed gradient. Without it the value is first-order accurate on
++    non-orthogonal wall cells, and the Gauss gradient in those cells has an
++    error that does not vanish with the mesh spacing. It needs a Gauss scheme
++    for grad(p); the prescribed gradient and the wall flux are unchanged.
++
+ SourceFiles
+     movingWallPressureFvPatchScalarField.C
+ 
+@@ -99,6 +108,9 @@ class movingWallPressureFvPatchScalarField
+         //- Include the viscous term of the wall-normal momentum equation
+         Switch viscousTerm_;
+ 
++        //- Add the tangential increment k & grad(p) to the patch value
++        Switch nonOrthogonalCorrection_;
++
+ 
+     // Private Member Functions
+ 
+@@ -196,6 +208,12 @@ public:
+         //- Update the coefficients associated with the patch field
+         virtual void updateCoeffs();
+ 
++        //- Evaluate the patch field: the value at the face centre
++        virtual void evaluate
++        (
++            const Pstream::commsTypes commsType = Pstream::commsTypes::blocking
++        );
++
+         //- Write
+         virtual void write(Ostream&) const;
+ };
+diff --git a/src/solids4FoamModels/numerics/patchTangentialIncrement/patchTangentialIncrement.C b/src/solids4FoamModels/numerics/patchTangentialIncrement/patchTangentialIncrement.C
+new file mode 100644
+index 000000000..aa28ff9c1
+--- /dev/null
++++ b/src/solids4FoamModels/numerics/patchTangentialIncrement/patchTangentialIncrement.C
+@@ -0,0 +1,144 @@
++/*---------------------------------------------------------------------------*\
++License
++    This file is part of solids4foam.
++
++    solids4foam is free software: you can redistribute it and/or modify it
++    under the terms of the GNU General Public License as published by the
++    Free Software Foundation, either version 3 of the License, or (at your
++    option) any later version.
++
++    solids4foam is distributed in the hope that it will be useful, but
++    WITHOUT ANY WARRANTY; without even the implied warranty of
++    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++    General Public License for more details.
++
++    You should have received a copy of the GNU General Public License
++    along with solids4foam.  If not, see <http://www.gnu.org/licenses/>.
++
++
++\*---------------------------------------------------------------------------*/
++
++#include "patchTangentialIncrement.H"
++#include "patchCorrectionVectors.H"
++#include "surfaceFields.H"
++
++// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
++
++Foam::tmp<Foam::scalarField> Foam::patchTangentialIncrement
++(
++    const fvPatch& patch,
++    const volScalarField& p
++)
++{
++    const fvMesh& mesh = patch.boundaryMesh().mesh();
++
++#ifdef OPENFOAM_COM
++    // The least-squares gradients of OpenFOAM.com take the patch value at the
++    // projection of the cell centre on the face plane, and would misread the
++    // face-centre value
++    {
++        ITstream& is = mesh.gradScheme("grad(" + p.name() + ')');
++        bool gauss = false;
++
++        forAll(is, tokenI)
++        {
++            if (is[tokenI].isWord() && is[tokenI].wordToken() == "Gauss")
++            {
++                gauss = true;
++            }
++        }
++
++        if (!gauss)
++        {
++            FatalErrorInFunction
++                << "Patch " << patch.name() << ": nonOrthogonalCorrection"
++                << " needs a Gauss scheme for grad(" << p.name() << ")"
++                << exit(FatalError);
++        }
++    }
++#endif
++
++    const vectorField k(patchCorrectionVectors(patch));
++    const labelUList& faceCells = patch.faceCells();
++
++    const scalarField& pI = p;
++    const scalarField& V = mesh.V();
++    const labelUList& owner = mesh.owner();
++    const labelUList& neighbour = mesh.neighbour();
++    const surfaceScalarField& w = mesh.weights();
++    const surfaceVectorField& Sf = mesh.Sf();
++
++    tmp<scalarField> tresult(new scalarField(patch.size(), 0.0));
++#ifdef OPENFOAM_NOT_EXTEND
++    scalarField& result = tresult.ref();
++#else
++    scalarField& result = tresult();
++#endif
++
++    // Neighbour values on the coupled patches
++    List<scalarField> pNbr(mesh.boundary().size());
++
++    forAll(pNbr, patchI)
++    {
++        if (mesh.boundary()[patchI].coupled())
++        {
++            pNbr[patchI] = p.boundaryField()[patchI].patchNeighbourField();
++        }
++    }
++
++    forAll(result, faceI)
++    {
++        const label cellI = faceCells[faceI];
++        const labelList& cellFaces = mesh.cells()[cellI];
++        vector sumPSf = vector::zero;
++
++        forAll(cellFaces, cfI)
++        {
++            const label f = cellFaces[cfI];
++
++            if (mesh.isInternalFace(f))
++            {
++                const scalar pf =
++                    w[f]*pI[owner[f]] + (1.0 - w[f])*pI[neighbour[f]];
++
++                sumPSf += (owner[f] == cellI ? pf : -pf)*Sf[f];
++            }
++            else
++            {
++                const label patchI = mesh.boundaryMesh().whichPatch(f);
++                const label pf = f - mesh.boundaryMesh()[patchI].start();
++
++                if
++                (
++                    patchI == patch.index()
++                 || mesh.boundary()[patchI].size() == 0
++                )
++                {
++                    continue;
++                }
++
++                if (mesh.boundary()[patchI].coupled())
++                {
++                    const scalar wf = w.boundaryField()[patchI][pf];
++
++                    sumPSf +=
++                        (wf*pI[cellI] + (1.0 - wf)*pNbr[patchI][pf])
++                       *Sf.boundaryField()[patchI][pf];
++                }
++                else
++                {
++                    sumPSf +=
++                        p.boundaryField()[patchI][pf]
++                       *Sf.boundaryField()[patchI][pf];
++                }
++            }
++        }
++
++        result[faceI] = (k[faceI] & sumPSf)/V[cellI];
++    }
++
++    return tresult;
++}
++
++
++// ************************************************************************* //
+diff --git a/src/solids4FoamModels/numerics/patchTangentialIncrement/patchTangentialIncrement.H b/src/solids4FoamModels/numerics/patchTangentialIncrement/patchTangentialIncrement.H
+new file mode 100644
+index 000000000..0a195bbf9
+--- /dev/null
++++ b/src/solids4FoamModels/numerics/patchTangentialIncrement/patchTangentialIncrement.H
+@@ -0,0 +1,72 @@
++/*---------------------------------------------------------------------------*\
++License
++    This file is part of solids4foam.
++
++    solids4foam is free software: you can redistribute it and/or modify it
++    under the terms of the GNU General Public License as published by the
++    Free Software Foundation, either version 3 of the License, or (at your
++    option) any later version.
++
++    solids4foam is distributed in the hope that it will be useful, but
++    WITHOUT ANY WARRANTY; without even the implied warranty of
++    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++    General Public License for more details.
++
++    You should have received a copy of the GNU General Public License
++    along with solids4foam.  If not, see <http://www.gnu.org/licenses/>.
++
++
++InNamespace
++    Foam
++
++Function
++    patchTangentialIncrement
++
++Description
++    Return k & grad(p)_P on the faces of a patch, where k is the part of the
++    vector from the centre of the cell P next to the patch to the face centre
++    that is tangential to the face, and grad(p)_P is the Gauss linear gradient
++    in the cell.
++
++    It is the increment between the point C_P + n*(n & d), where a boundary
++    condition that prescribes the normal gradient g gives the value
++    p_P + g*(n & d), and the face centre. The patch face itself does not
++    contribute to the sum over the faces of the cell, because k is normal to
++    its area vector, so the result does not depend on the value on the patch
++    and is not lagged.
++
++    The face-centre value is the one that a Gauss gradient needs. On
++    OpenFOAM.com the least-squares gradients take the value of a patch at
++    C_P + n*(n & d) instead, so with them the increment belongs in the traction
++    but not in the patch value: the function stops if grad(p) is not a Gauss
++    scheme.
++
++SourceFiles
++    patchTangentialIncrement.C
++
++\*---------------------------------------------------------------------------*/
++
++#ifndef patchTangentialIncrement_H
++#define patchTangentialIncrement_H
++
++#include "fvPatch.H"
++#include "volFields.H"
++
++// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
++
++namespace Foam
++{
++
++tmp<scalarField> patchTangentialIncrement
++(
++    const fvPatch& patch,
++    const volScalarField& p
++);
++
++} // End namespace Foam
++
++// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
++
++#endif
++
++// ************************************************************************* //
+-- 
+2.54.0 (Apple Git-157)
+

@@ -67,12 +67,18 @@ The mathematical content that the tables cannot carry follows them; the evidence
 		fluid-only run on a static mesh; independent of coupling, start-up, \texttt{ddtCorr} and tolerances &
 		time errors at 200 steps per period fall by factors of $12$--$27$; an $O(\Delta t\,h)$ remainder is negligible at the steps used &
 		trace a sub-nominal temporal order in a truncated domain to the boundary treatment first \\
-		Outer correctors and face-flux time-derivative correction (MMS) &
-		fluid-alone pressure offset depending on $\Delta t$; velocity error growing as $\Delta t$ falls &
-		one outer corrector convects with the old flux ($O(\Delta t)$); \texttt{ddtCorr} adds a drift $\propto h^2/\Delta t$ &
-		fluid-only $\Delta t$ sweeps with 1, 2 and 10 outer correctors, with and without \texttt{ddtCorr} &
-		coupled: one corrector raises the $n = 128$ fluid velocity error by $16\%$; \texttt{ddtCorr} off is MMS-specific &
-		at least two outer correctors for a second-order-in-time claim of a segregated fluid \\
+		Time-step dependence of the momentum interpolation (MMS) &
+		differences between successive time steps stop falling on a fixed mesh &
+		the pressure-smoothing term of the face flux depends on $\Delta t$ unless the time-derivative correction is complete; by default it is limited &
+		calculations with only this coefficient changed; an unmodified solver; the full correction &
+		mimics an error in the code or in the exact solution; $2$--$3\%$ of the spatial error per halving on $n = 128$ &
+		use an interpolation independent of $\Delta t$ for temporal studies, or verify space at one fixed $\Delta t$ \\
+		Unconverged mesh motion (all cases with a distance-based diffusivity) &
+		mesh solver stops after one iteration at any tolerance; more coupling iterations; IQN-ILS stagnates (MMS) &
+		a diffusivity singular on the interface faces dominates the residual normalisation &
+		log the iterations of the mesh solver; move the interface and return it &
+		the mesh depends on the iteration history; QoIs change by up to $0.16\%$ on coarse meshes and by $\le0.003\%$ on the finest (FSI1) &
+		evaluate the distance at the first cell; check that every linear solver converges \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -99,7 +105,7 @@ The mathematical content that the tables cannot carry follows them; the evidence
 		solid displacement and traction lose order on the finest meshes &
 		$J|\bb{F}^{-T}\bb{N}|$ taken from the adjacent cell: $O(h)$ traction data &
 		solid-only runs with the exact traction; surface-gradient variant &
-		coupled orders $1.58\to2.11$ (displacement), $1.31\to1.87$ (traction); option on only in the MMS &
+		coupled orders $1.58\to2.11$ (displacement), $1.31\to1.87$ (traction) &
 		evaluate the deformed area at the face \\
 		Boundary pressure of a fixed-gradient wall (QM, MMS) &
 		interface traction about first order only with a tilting interface &
@@ -137,12 +143,12 @@ The mathematical content that the tables cannot carry follows them; the evidence
 		report the largest interface gap at start-up and the wetted area &
 		non-conformal transfer sees a gap; load error not reduced by refinement &
 		check geometry fidelity before the study \\
-		Interface-face pressure (MMS) &
-		interface-face pressure order $1.1$--$1.3$ with every coupling; other fields second order &
-		not identified; unchanged by the face-based viscous term &
-		norm over the interface faces &
-		field-wide norms hide it &
-		report boundary norms; state unexplained orders as observations \\
+		Pressure next to the interface (MMS) &
+		first order in the row of cells at the interface; second order elsewhere &
+		boundary pressure without the tangential increment on non-orthogonal cells; normal velocity derivative taken half a cell from the wall; a smaller part inherent to one-sided wall derivatives &
+		exact fields in the discrete operators; fixed orthogonal and fixed tilted walls; an unmodified solver &
+		field-wide norms hide it; correcting it reduces the row error by a factor of $4.6$ on $n = 128$ &
+		report near-boundary norms; evaluate boundary values at the face centre and derivatives at the wall \\
 		Re-entrant corner (FSI1) &
 		$u_x$ about first order, $0.66\%$ below the reference on 4x &
 		$270^\circ$ flag corners: singular stress, error $O(h^{0.54})$; $u_x$ mostly wall shear &
@@ -182,12 +188,12 @@ The mathematical content that the tables cannot carry follows them; the evidence
 		log $r_1$ and $r_2$ at acceptance; tolerance sweep with the all-measure test &
 		the coupling tolerance does not bound the iterative error &
 		all-measure test, residuals recorded at acceptance; absolute floor at steady states (see below) \\
-		IQN-ILS robustness (MMS) &
-		stagnation at a relative residual $\approx5\times10^{-4}$; without filtering, inverted solid cells ($J<0$) &
-		filtering discards most secant columns; unguarded least-squares update at density ratio one with large normal interface motion &
-		filtering and convergence-test variants (the test has no influence) &
-		Aitken and Robin--Neumann used for the MMS &
-		step-length guard or fallback to relaxation (not tested) \\
+		IQN-ILS robustness (MMS, collapsible) &
+		stagnation at a relative residual $\approx5\times10^{-4}$; inverted solid cells ($J<0$) &
+		a cut-off relative to the largest secant discards the newest ones; unstable projection of nearly dependent secants; no solid predictor; unconverged mesh motion &
+		one factor changed at a time; update compared with a high-precision solution &
+		looks like a limit of the algorithm; once corrected it needs $20$ iterations per step, against $49$ for Aitken &
+		scale the cut-off with each secant; use a solid predictor; converge the mesh motion first \\
 		Uncon\-verged fluid outer loop (Mok) &
 		divergence inside a coupling iteration ($128^2$) or stagnation above the all-measure tolerance &
 		unrelaxed segregated outer loop returns an inexact fluid response &
@@ -212,12 +218,12 @@ The mathematical content that the tables cannot carry follows them; the evidence
 		convergence study against each stated definition; rerun of the original code &
 		the released code of the cavity's publication reproduces the St Venant--Kirchhoff solution, not the published value &
 		state inflow, depth convention, monitoring points and source table; release the case definition \\
-		Non-reproducible single run (collapsible) &
-		one run of a tolerance study drifted by up to $0.99\%$ of the peak &
-		unknown; an exact replicate on the same build differed from the other runs by $10^{-5}\%$ &
-		exact replicate of the surprising run &
-		a single run would have been reported as a tolerance effect &
-		replicate surprising single runs before interpreting them \\
+		Silent set-up failure (collapsible) &
+		one of two nominally identical runs differs by up to $0.99\%$ of the peak &
+		the utility that writes the initial flow failed when several copies of the case started together, and the run started from rest &
+		exact replicate; compare the first time step and the initial fields &
+		would have been read as a tolerance effect &
+		check that every set-up step succeeded; share no executables between concurrent runs; replicate surprising runs \\
 		\bottomrule
 	\end{tabular}
 \end{table}

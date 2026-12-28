@@ -1,0 +1,20 @@
+FD-one       n32   all 1.236e-02 interior(1/16 off) 1.172e-02 | rows: interface 1.595e-02 wall 1.445e-02 outlet 1.825e-03 | share of interface half-width band 0.16 
+FD-one       n64   all 3.731e-03 interior(1/16 off) 3.555e-03 | rows: interface 6.681e-03 wall 3.776e-03 outlet 8.328e-04 | share of interface half-width band 0.17 [1.73 1.72 1.26 1.94 1.13]
+FD-one       n128  all 1.088e-03 interior(1/16 off) 1.016e-03 | rows: interface 3.184e-03 wall 1.078e-03 outlet 5.594e-04 | share of interface half-width band 0.21 [1.78 1.81 1.07 1.81 0.57]
+FD-one       n256  all 3.092e-04 interior(1/16 off) 2.725e-04 | rows: interface 1.509e-03 wall 4.014e-04 outlet 5.095e-04 | share of interface half-width band 0.25 [1.82 1.9  1.08 1.43 0.13]
+IPfd-mwp-one n32   all 1.240e-02 interior(1/16 off) 1.199e-02 | rows: interface 1.413e-02 wall 1.444e-02 outlet 1.717e-03 | share of interface half-width band 0.14 
+IPfd-mwp-one n64   all 3.628e-03 interior(1/16 off) 3.526e-03 | rows: interface 5.251e-03 wall 3.730e-03 outlet 6.353e-04 | share of interface half-width band 0.14 [1.77 1.77 1.43 1.95 1.43]
+IPfd-mwp-one n128  all 1.090e-03 interior(1/16 off) 1.007e-03 | rows: interface 3.397e-03 wall 1.072e-03 outlet 5.096e-04 | share of interface half-width band 0.23 [1.73 1.81 0.63 1.8  0.32]
+IPfd-mwp-one n256  all 3.264e-04 interior(1/16 off) 2.709e-04 | rows: interface 1.947e-03 wall 4.010e-04 outlet 5.040e-04 | share of interface half-width band 0.34 [1.74 1.89 0.8  1.42 0.02]
+IPfd-exactGrad n32   all 1.294e-02 interior(1/16 off) 1.260e-02 | rows: interface 1.369e-02 wall 1.501e-02 outlet 1.613e-03 | share of interface half-width band 0.13 
+IPfd-exactGrad n64   all 4.342e-03 interior(1/16 off) 4.294e-03 | rows: interface 4.333e-03 wall 4.409e-03 outlet 6.303e-04 | share of interface half-width band 0.12 [1.58 1.55 1.66 1.77 1.36]
+IPfd-exactGrad n128  all 1.825e-03 interior(1/16 off) 1.788e-03 | rows: interface 2.693e-03 wall 1.675e-03 outlet 5.083e-04 | share of interface half-width band 0.14 [1.25 1.26 0.69 1.4  0.31]
+IPfd-exactGrad n256  all 1.057e-03 interior(1/16 off) 1.037e-03 | rows: interface 1.447e-03 wall 9.101e-04 outlet 5.028e-04 | share of interface half-width band 0.15 [0.79 0.79 0.9  0.88 0.02]
+IPfx-movingWallPressure n32   all 8.386e-03 interior(1/16 off) 8.387e-03 | rows: interface 7.026e-03 wall 1.052e-02 outlet 1.516e-03 | share of interface half-width band 0.08 
+IPfx-movingWallPressure n64   all 2.657e-03 interior(1/16 off) 2.688e-03 | rows: interface 2.565e-03 wall 2.844e-03 outlet 3.348e-04 | share of interface half-width band 0.10 [1.66 1.64 1.45 1.89 2.18]
+IPfx-movingWallPressure n128  all 7.918e-04 interior(1/16 off) 8.022e-04 | rows: interface 9.086e-04 wall 9.557e-04 outlet 1.584e-04 | share of interface half-width band 0.10 [1.75 1.74 1.5  1.57 1.08]
+IPfx-movingWallPressure n256  all 2.133e-04 interior(1/16 off) 2.126e-04 | rows: interface 3.433e-04 wall 4.088e-04 outlet 9.538e-05 | share of interface half-width band 0.10 [1.89 1.92 1.4  1.23 0.73]
+IPfx-exactGrad n32   all 8.398e-03 interior(1/16 off) 8.396e-03 | rows: interface 6.977e-03 wall 1.056e-02 outlet 1.508e-03 | share of interface half-width band 0.08 
+IPfx-exactGrad n64   all 2.758e-03 interior(1/16 off) 2.784e-03 | rows: interface 2.624e-03 wall 2.934e-03 outlet 3.299e-04 | share of interface half-width band 0.09 [1.61 1.59 1.41 1.85 2.19]
+IPfx-exactGrad n128  all 8.991e-04 interior(1/16 off) 9.042e-04 | rows: interface 8.960e-04 wall 1.004e-03 outlet 1.532e-04 | share of interface half-width band 0.09 [1.62 1.62 1.55 1.55 1.11]
+IPfx-exactGrad n256  all 3.287e-04 interior(1/16 off) 3.199e-04 | rows: interface 3.963e-04 wall 4.160e-04 outlet 9.221e-05 | share of interface half-width band 0.10 [1.45 1.5  1.18 1.27 0.73]

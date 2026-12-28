@@ -1,0 +1,15 @@
+F/exact    n64   measured jump 5.29e-04 | predicted 7.74e-04, corr 0.984, RMS(diff)/RMS 0.51 | parts gradp 2.61e-16 visc 1.19e-03 conv 1.01e-04 Uinterp 4.25e-04 | Un row0 meas 1.29e-03 pred 1.74e-03
+F/exact    n128  measured jump 2.67e-04 | predicted 3.83e-04, corr 0.998, RMS(diff)/RMS 0.44 | parts gradp 8.33e-16 visc 6.12e-04 conv 2.06e-05 Uinterp 2.19e-04 | Un row0 meas 3.78e-04 pred 4.52e-04
+F/exact    n256  measured jump 1.32e-04 | predicted 1.93e-04, corr 1.000, RMS(diff)/RMS 0.46 | parts gradp 7.77e-16 visc 3.09e-04 conv 5.65e-06 Uinterp 1.13e-04 | Un row0 meas 9.98e-05 pred 1.15e-04
+F/ffp      n64   measured jump 9.96e-04 | predicted 1.66e-03, corr 0.991, RMS(diff)/RMS 0.68 | parts gradp 1.41e-03 visc 1.19e-03 conv 1.01e-04 Uinterp 4.25e-04 | Un row0 meas 3.24e-03 pred 4.18e-03
+F/ffp      n128  measured jump 5.50e-04 | predicted 8.35e-04, corr 0.999, RMS(diff)/RMS 0.52 | parts gradp 7.12e-04 visc 6.12e-04 conv 2.06e-05 Uinterp 2.19e-04 | Un row0 meas 8.85e-04 pred 1.04e-03
+F/ffp      n256  measured jump 2.83e-04 | predicted 4.19e-04, corr 1.000, RMS(diff)/RMS 0.48 | parts gradp 3.57e-04 visc 3.09e-04 conv 5.65e-06 Uinterp 1.13e-04 | Un row0 meas 2.26e-04 pred 2.60e-04
+T/exact    n64   measured jump 2.19e-03 | predicted 3.66e-03, corr 0.959, RMS(diff)/RMS 0.71 | parts gradp 3.37e-03 visc 1.73e-03 conv 1.46e-04 Uinterp 5.70e-04 | Un row0 meas 7.76e-03 pred 1.01e-02
+T/exact    n128  measured jump 1.56e-03 | predicted 2.22e-03, corr 0.993, RMS(diff)/RMS 0.43 | parts gradp 1.77e-03 visc 1.01e-03 conv 4.20e-05 Uinterp 3.07e-04 | Un row0 meas 2.08e-03 pred 2.51e-03
+T/exact    n256  measured jump 1.10e-03 | predicted 1.44e-03, corr 0.997, RMS(diff)/RMS 0.31 | parts gradp 9.03e-04 visc 7.40e-04 conv 1.19e-05 Uinterp 1.62e-04 | Un row0 meas 5.70e-04 pred 6.86e-04
+T/zero     n64   measured jump 1.28e-03 | predicted 2.10e-03, corr 0.986, RMS(diff)/RMS 0.69 | parts gradp 1.45e-03 visc 1.73e-03 conv 1.46e-04 Uinterp 5.70e-04 | Un row0 meas 4.02e-03 pred 5.05e-03
+T/zero     n128  measured jump 9.31e-04 | predicted 1.27e-03, corr 0.997, RMS(diff)/RMS 0.39 | parts gradp 7.40e-04 visc 1.01e-03 conv 4.20e-05 Uinterp 3.07e-04 | Un row0 meas 1.14e-03 pred 1.32e-03
+n32   error of dUn/dn: two-point 1.94e-01, wall-cell gradient 3.73e-01 (ratio 1.92) | predicted p jump: two-point 2.47e-03, wall-face continuity 2.56e-03, wall-cell gradient 7.85e-03
+n64   error of dUn/dn: two-point 1.01e-01, wall-cell gradient 1.99e-01 (ratio 1.96) | predicted p jump: two-point 1.06e-03, wall-face continuity 1.23e-03, wall-cell gradient 4.13e-03
+n128  error of dUn/dn: two-point 5.18e-02, wall-cell gradient 1.03e-01 (ratio 1.98) | predicted p jump: two-point 5.40e-04, wall-face continuity 6.64e-04, wall-cell gradient 2.17e-03
+n256  error of dUn/dn: two-point 2.62e-02, wall-cell gradient 5.21e-02 (ratio 1.99) | predicted p jump: two-point 2.77e-04, wall-face continuity 3.51e-04, wall-cell gradient 1.12e-03

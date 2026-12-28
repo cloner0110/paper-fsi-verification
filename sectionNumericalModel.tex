@@ -34,6 +34,9 @@ deferred non-orthogonal correction~\citep{Jasak1996}.
 Convective fluxes are discretised using central, linear-upwind, or
 blended central/linear-upwind interpolation, with gradient limiting
 where required; the choice of scheme is benchmark-dependent.
+The face flux is the interpolated cell velocity plus a term proportional to the difference between the interpolated and the face pressure gradients, which suppresses pressure oscillations~\citep{Rhie1983}.
+The coefficient of this term contains the inverse of the momentum diagonal, so without further treatment the spatial scheme would change with the time step and the smoothing would vanish as $\Delta t \to 0$.
+A time-derivative correction, which gives the face flux its own time history, removes this dependence~\citep{Cubero2007, Bartholomew2018}; in the solver used here the correction is limited where it is not small compared with the flux, so a weak dependence on the time step remains (Section~\ref{sec:mms_fsi}).
 Time is discretised with the second-order backward difference formula (BDF2), except in the BDF1 comparison of Section~\ref{sec:3dtube}; steady problems are advanced in pseudo-time.
 The convective flux is the flux relative to the mesh, and the mesh flux is formed from the volumes swept by each face with the BDF2 weights, so that the discrete space-conservation law~\eqref{eqn:gcl} holds.
 On the interface the fluid velocity equals the wall velocity, and the traction passed to the solid is the sum of the pressure and viscous face tractions.

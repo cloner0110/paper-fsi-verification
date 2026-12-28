@@ -1,0 +1,2 @@
+pwWallPressureFvPatchScalarField.C
+LIB = $(FOAM_USER_LIBBIN)/libpwS4f

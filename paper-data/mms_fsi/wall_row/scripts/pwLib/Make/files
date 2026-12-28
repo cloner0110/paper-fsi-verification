@@ -1,0 +1,6 @@
+pwVelocityFvPatchVectorField.C
+mmsFsiSource.C
+mmsFsiFvPatchFields.C
+pwTruncationSource.C
+pwDynamicFvMesh.C
+LIB = $(FOAM_USER_LIBBIN)/libpw

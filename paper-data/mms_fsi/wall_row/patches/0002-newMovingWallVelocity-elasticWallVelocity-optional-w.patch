@@ -1,0 +1,408 @@
+From f4560865c0ce40d5991aa620bbf94e87785b539f Mon Sep 17 00:00:00 2001
+From: Philip Cardiff <philip.cardiff@ucd.ie>
+Date: Thu, 24 Dec 2026 11:24:45 +0000
+Subject: [PATCH 2/2] newMovingWallVelocity, elasticWallVelocity: optional
+ wall-face velocity gradient
+
+The wall-normal derivative of the normal velocity from continuity uses the
+tangential divergence in the wall cell, half a cell from the wall, so its
+error is twice that of the two-point difference and gives a first-order
+pressure error in the wall cells. faceSurfaceGradient yes takes the
+tangential derivatives from the wall velocity at the face centres;
+twoPointNormalGradient yes uses the two-point difference. The defaults are
+unchanged.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ .../elasticWallVelocityFvPatchVectorField.C   | 59 +++++++++++++++++--
+ .../elasticWallVelocityFvPatchVectorField.H   | 10 ++++
+ .../newMovingWallVelocityFvPatchVectorField.C | 59 +++++++++++++++++--
+ .../newMovingWallVelocityFvPatchVectorField.H | 10 ++++
+ .../wallNormalMomentum/wallNormalMomentum.C   | 15 +++++
+ .../wallNormalMomentum/wallNormalMomentum.H   |  8 +++
+ 6 files changed, 149 insertions(+), 12 deletions(-)
+
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallVelocity/elasticWallVelocityFvPatchVectorField.C b/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallVelocity/elasticWallVelocityFvPatchVectorField.C
+index 93b2209b9..85195c9ec 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallVelocity/elasticWallVelocityFvPatchVectorField.C
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallVelocity/elasticWallVelocityFvPatchVectorField.C
+@@ -19,6 +19,7 @@ License
+ 
+ #include "elasticWallVelocityFvPatchVectorField.H"
+ #include "patchCorrectionVectors.H"
++#include "wallNormalMomentum.H"
+ #include "addToRunTimeSelectionTable.H"
+ #include "volFields.H"
+ #include "surfaceFields.H"
+@@ -65,7 +66,9 @@ elasticWallVelocityFvPatchVectorField::elasticWallVelocityFvPatchVectorField
+     Fc_(p.patch().size(),vector::zero),
+     oldFc_(p.patch().size(),vector::zero),
+     oldOldFc_(p.patch().size(),vector::zero),
+-    continuityNormalGradient_(true)
++    continuityNormalGradient_(true),
++    faceSurfaceGradient_(false),
++    twoPointNormalGradient_(false)
+ {
+     // The face-centre histories are written by write(): initialise them from
+     // the current patch geometry so that a zero history is never written
+@@ -88,7 +91,9 @@ elasticWallVelocityFvPatchVectorField::elasticWallVelocityFvPatchVectorField
+     Fc_(p.patch().size(),vector::zero),
+     oldFc_(p.patch().size(),vector::zero),
+     oldOldFc_(p.patch().size(),vector::zero),
+-    continuityNormalGradient_(ptf.continuityNormalGradient_)
++    continuityNormalGradient_(ptf.continuityNormalGradient_),
++    faceSurfaceGradient_(ptf.faceSurfaceGradient_),
++    twoPointNormalGradient_(ptf.twoPointNormalGradient_)
+ {
+     // Initialise the histories from the current patch geometry: this is the
+     // fallback used when the source histories cannot be mapped
+@@ -150,6 +155,14 @@ elasticWallVelocityFvPatchVectorField::elasticWallVelocityFvPatchVectorField
+     continuityNormalGradient_
+     (
+         dict.lookupOrDefault<Switch>("continuityNormalGradient", true)
++    ),
++    faceSurfaceGradient_
++    (
++        dict.lookupOrDefault<Switch>("faceSurfaceGradient", false)
++    ),
++    twoPointNormalGradient_
++    (
++        dict.lookupOrDefault<Switch>("twoPointNormalGradient", false)
+     )
+ {
+     fvPatchVectorField::operator=(vectorField("value", dict, p.size()));
+@@ -207,7 +220,9 @@ elasticWallVelocityFvPatchVectorField::elasticWallVelocityFvPatchVectorField
+     Fc_(pivpvf.Fc_),
+     oldFc_(pivpvf.oldFc_),
+     oldOldFc_(pivpvf.oldOldFc_),
+-    continuityNormalGradient_(pivpvf.continuityNormalGradient_)
++    continuityNormalGradient_(pivpvf.continuityNormalGradient_),
++    faceSurfaceGradient_(pivpvf.faceSurfaceGradient_),
++    twoPointNormalGradient_(pivpvf.twoPointNormalGradient_)
+ {}
+ #endif
+ 
+@@ -223,7 +238,9 @@ elasticWallVelocityFvPatchVectorField::elasticWallVelocityFvPatchVectorField
+     Fc_(pivpvf.oldFc_),
+     oldFc_(pivpvf.oldFc_),
+     oldOldFc_(pivpvf.oldOldFc_),
+-    continuityNormalGradient_(pivpvf.continuityNormalGradient_)
++    continuityNormalGradient_(pivpvf.continuityNormalGradient_),
++    faceSurfaceGradient_(pivpvf.faceSurfaceGradient_),
++    twoPointNormalGradient_(pivpvf.twoPointNormalGradient_)
+ {}
+ 
+ 
+@@ -413,7 +430,12 @@ snGrad() const
+     const vectorField n(patch().nf());
+     const vectorField k(patchCorrectionVectors(patch()));
+ 
+-    const vectorField dUP(k & gradU.patchInternalField());
++    const vectorField dUP
++    (
++        faceSurfaceGradient_
++      ? vectorField(k & wallNormalMomentum::wallSurfaceGradient(patch(), *this))
++      : vectorField(k & gradU.patchInternalField())
++    );
+ 
+     if (secondOrder_)
+     {
+@@ -481,6 +503,11 @@ snGrad() const
+           - (patchInternalField() + dUP)
+         )*patch().deltaCoeffs();
+ 
++    if (twoPointNormalGradient_)
++    {
++        return tnGradU;
++    }
++
+     tnGradU.ref() -= (sqr(n) & tnGradU());
+     if (continuityNormalGradient_)
+     {
+@@ -517,6 +544,12 @@ continuityNormalGradient(const fvPatchField<tensor>& gradU) const
+     // n.(grad U).n = -tr((I - nn) & grad U), the tangential divergence of the
+     // velocity, which the wall velocity determines
+     const vectorField n(patch().nf());
++
++    if (faceSurfaceGradient_)
++    {
++        return -tr(wallNormalMomentum::wallSurfaceGradient(patch(), *this));
++    }
++
+     const tensorField gradUP(gradU.patchInternalField());
+ 
+     return -tr((I - sqr(n)) & gradUP);
+@@ -543,7 +576,12 @@ gradientBoundaryCoeffs() const
+     const vectorField n(patch().nf());
+     const vectorField k(patchCorrectionVectors(patch()));
+ 
+-    const vectorField dUP(k & gradU.patchInternalField());
++    const vectorField dUP
++    (
++        faceSurfaceGradient_
++      ? vectorField(k & wallNormalMomentum::wallSurfaceGradient(patch(), *this))
++      : vectorField(k & gradU.patchInternalField())
++    );
+ 
+     if (secondOrder_)
+     {
+@@ -583,6 +621,11 @@ gradientBoundaryCoeffs() const
+         )*this->patch().deltaCoeffs()
+     );
+ 
++    if (twoPointNormalGradient_)
++    {
++        return this->patch().deltaCoeffs()*(*this - dUP);
++    }
++
+     vectorField nGradUn(sqr(n) & nGradU);
+ 
+     if (continuityNormalGradient_)
+@@ -612,6 +655,10 @@ void elasticWallVelocityFvPatchVectorField::write(Ostream& os) const
+     oldFc_.writeEntry("oldFaceCentres", os);
+     oldOldFc_.writeEntry("oldOldFaceCentres", os);
+ #endif
++    os.writeKeyword("faceSurfaceGradient")
++        << faceSurfaceGradient_ << token::END_STATEMENT << nl;
++    os.writeKeyword("twoPointNormalGradient")
++        << twoPointNormalGradient_ << token::END_STATEMENT << nl;
+     if (!continuityNormalGradient_)
+     {
+         os.writeKeyword("continuityNormalGradient")
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallVelocity/elasticWallVelocityFvPatchVectorField.H b/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallVelocity/elasticWallVelocityFvPatchVectorField.H
+index 1b281be4a..33899d31f 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallVelocity/elasticWallVelocityFvPatchVectorField.H
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/elasticWallVelocity/elasticWallVelocityFvPatchVectorField.H
+@@ -67,6 +67,16 @@ class elasticWallVelocityFvPatchVectorField
+     //  gradient used before (#670)
+     Switch continuityNormalGradient_;
+ 
++    //- Take the tangential derivatives in the wall-normal velocity gradient
++    //  (the non-orthogonal correction and the tangential divergence of the
++    //  continuity condition) from the wall velocity at the face centres,
++    //  rather than from the velocity gradient of the wall cell
++    Switch faceSurfaceGradient_;
++
++    //- Take the normal component of the wall-normal gradient from the wall and
++    //  cell velocities (two-point), rather than from continuity
++    Switch twoPointNormalGradient_;
++
+ 
+     // Private Member Functions
+ 
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/newMovingWallVelocity/newMovingWallVelocityFvPatchVectorField.C b/src/solids4FoamModels/fluidModels/fvPatchFields/newMovingWallVelocity/newMovingWallVelocityFvPatchVectorField.C
+index 75959bb1d..1f8c9df84 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/newMovingWallVelocity/newMovingWallVelocityFvPatchVectorField.C
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/newMovingWallVelocity/newMovingWallVelocityFvPatchVectorField.C
+@@ -19,6 +19,7 @@ License
+ 
+ #include "newMovingWallVelocityFvPatchVectorField.H"
+ #include "patchCorrectionVectors.H"
++#include "wallNormalMomentum.H"
+ #include "addToRunTimeSelectionTable.H"
+ #include "volFields.H"
+ #include "surfaceFields.H"
+@@ -72,7 +73,9 @@ newMovingWallVelocityFvPatchVectorField::newMovingWallVelocityFvPatchVectorField
+     oldFc_(p.patch().size(), vector::zero),
+     oldoldFc_(p.patch().size(), vector::zero),
+     acceleration_(p.patch().size(), vector::zero),
+-    continuityNormalGradient_(true)
++    continuityNormalGradient_(true),
++    faceSurfaceGradient_(false),
++    twoPointNormalGradient_(false)
+ {}
+ 
+ 
+@@ -90,7 +93,9 @@ newMovingWallVelocityFvPatchVectorField::newMovingWallVelocityFvPatchVectorField
+     oldFc_(p.patch().size(), vector::zero),
+     oldoldFc_(p.patch().size(), vector::zero),
+     acceleration_(p.patch().size(), vector::zero),
+-    continuityNormalGradient_(ptf.continuityNormalGradient_)
++    continuityNormalGradient_(ptf.continuityNormalGradient_),
++    faceSurfaceGradient_(ptf.faceSurfaceGradient_),
++    twoPointNormalGradient_(ptf.twoPointNormalGradient_)
+ {}
+ 
+ 
+@@ -114,6 +119,14 @@ newMovingWallVelocityFvPatchVectorField::newMovingWallVelocityFvPatchVectorField
+     continuityNormalGradient_
+     (
+         dict.lookupOrDefault<Switch>("continuityNormalGradient", true)
++    ),
++    faceSurfaceGradient_
++    (
++        dict.lookupOrDefault<Switch>("faceSurfaceGradient", false)
++    ),
++    twoPointNormalGradient_
++    (
++        dict.lookupOrDefault<Switch>("twoPointNormalGradient", false)
+     )
+ {
+     fvPatchVectorField::operator=(vectorField("value", dict, p.size()));
+@@ -172,7 +185,9 @@ newMovingWallVelocityFvPatchVectorField::newMovingWallVelocityFvPatchVectorField
+     oldoldFc_(pivpvf.oldoldFc_),
+     olderFc_(pivpvf.olderFc_),
+     acceleration_(pivpvf.acceleration_),
+-    continuityNormalGradient_(pivpvf.continuityNormalGradient_)
++    continuityNormalGradient_(pivpvf.continuityNormalGradient_),
++    faceSurfaceGradient_(pivpvf.faceSurfaceGradient_),
++    twoPointNormalGradient_(pivpvf.twoPointNormalGradient_)
+ {}
+ #endif
+ 
+@@ -190,7 +205,9 @@ newMovingWallVelocityFvPatchVectorField::newMovingWallVelocityFvPatchVectorField
+     oldoldFc_(pivpvf.oldoldFc_),
+     olderFc_(pivpvf.olderFc_),
+     acceleration_(pivpvf.acceleration_),
+-    continuityNormalGradient_(pivpvf.continuityNormalGradient_)
++    continuityNormalGradient_(pivpvf.continuityNormalGradient_),
++    faceSurfaceGradient_(pivpvf.faceSurfaceGradient_),
++    twoPointNormalGradient_(pivpvf.twoPointNormalGradient_)
+ {}
+ 
+ 
+@@ -450,7 +467,12 @@ snGrad() const
+         const vectorField n(patch().nf());
+         const vectorField k(patchCorrectionVectors(patch()));
+ 
+-        const vectorField dUP(k & gradU.patchInternalField());
++        const vectorField dUP
++    (
++        faceSurfaceGradient_
++      ? vectorField(k & wallNormalMomentum::wallSurfaceGradient(patch(), *this))
++      : vectorField(k & gradU.patchInternalField())
++    );
+ 
+         if (secondOrder_)
+         {
+@@ -514,6 +536,11 @@ snGrad() const
+               - (patchInternalField() + dUP)
+             )*this->patch().deltaCoeffs();
+ 
++        if (twoPointNormalGradient_)
++        {
++            return tnGradU;
++        }
++
+         tnGradU.ref() -= n*(n&tnGradU());
+         if (continuityNormalGradient_)
+         {
+@@ -559,6 +586,12 @@ continuityNormalGradient(const fvPatchField<tensor>& gradU) const
+     // n.(grad U).n = -tr((I - nn) & grad U), the tangential divergence of the
+     // velocity, which the wall velocity determines
+     const vectorField n(patch().nf());
++
++    if (faceSurfaceGradient_)
++    {
++        return -tr(wallNormalMomentum::wallSurfaceGradient(patch(), *this));
++    }
++
+     const tensorField gradUP(gradU.patchInternalField());
+ 
+     return -tr((I - sqr(n)) & gradUP);
+@@ -597,7 +630,12 @@ gradientBoundaryCoeffs() const
+     const vectorField n(patch().nf());
+     const vectorField k(patchCorrectionVectors(patch()));
+ 
+-    const vectorField dUP(k & gradU.patchInternalField());
++    const vectorField dUP
++    (
++        faceSurfaceGradient_
++      ? vectorField(k & wallNormalMomentum::wallSurfaceGradient(patch(), *this))
++      : vectorField(k & gradU.patchInternalField())
++    );
+ 
+     if (secondOrder_)
+     {
+@@ -645,6 +683,11 @@ gradientBoundaryCoeffs() const
+         )*this->patch().deltaCoeffs()
+     );
+ 
++    if (twoPointNormalGradient_)
++    {
++        return this->patch().deltaCoeffs()*(*this - dUP);
++    }
++
+     vectorField nGradUn(sqr(n) & nGradU);
+ 
+     if (continuityNormalGradient_)
+@@ -677,6 +720,10 @@ void newMovingWallVelocityFvPatchVectorField::write(Ostream& os) const
+     oldFc_.writeEntry("oldFaceCentres", os);
+     oldoldFc_.writeEntry("oldOldFaceCentres", os);
+ #endif
++    os.writeKeyword("faceSurfaceGradient")
++        << faceSurfaceGradient_ << token::END_STATEMENT << nl;
++    os.writeKeyword("twoPointNormalGradient")
++        << twoPointNormalGradient_ << token::END_STATEMENT << nl;
+     if (!continuityNormalGradient_)
+     {
+         os.writeKeyword("continuityNormalGradient")
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/newMovingWallVelocity/newMovingWallVelocityFvPatchVectorField.H b/src/solids4FoamModels/fluidModels/fvPatchFields/newMovingWallVelocity/newMovingWallVelocityFvPatchVectorField.H
+index 3b80dab03..c712a5c0a 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/newMovingWallVelocity/newMovingWallVelocityFvPatchVectorField.H
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/newMovingWallVelocity/newMovingWallVelocityFvPatchVectorField.H
+@@ -76,6 +76,16 @@ class newMovingWallVelocityFvPatchVectorField
+     //  gradient used before (#670)
+     Switch continuityNormalGradient_;
+ 
++    //- Take the tangential derivatives in the wall-normal velocity gradient
++    //  (the non-orthogonal correction and the tangential divergence of the
++    //  continuity condition) from the wall velocity at the face centres,
++    //  rather than from the velocity gradient of the wall cell
++    Switch faceSurfaceGradient_;
++
++    //- Take the normal component of the wall-normal gradient from the wall and
++    //  cell velocities (two-point), rather than from continuity
++    Switch twoPointNormalGradient_;
++
+     //- Normal derivative of the normal velocity at the wall from continuity:
+     //  minus the tangential divergence of the velocity, from the gradient in
+     //  the wall cells
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/wallNormalMomentum/wallNormalMomentum.C b/src/solids4FoamModels/fluidModels/fvPatchFields/wallNormalMomentum/wallNormalMomentum.C
+index ca4a9a02c..389e15dab 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/wallNormalMomentum/wallNormalMomentum.C
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/wallNormalMomentum/wallNormalMomentum.C
+@@ -1602,6 +1602,21 @@ tmp<tensorField> patchSurfaceGradient
+ 
+ // * * * * * * * * * * * * * * * * Functions * * * * * * * * * * * * * * * * //
+ 
++tmp<tensorField> wallSurfaceGradient
++(
++    const fvPatch& patch,
++    const vectorField& Uw
++)
++{
++    const polyPatch& pp = patch.patch();
++
++    List<List<vector>> UwFacePoints;
++    patchPointValues(pp, patchFitGeometry(pp), Uw, UwFacePoints);
++
++    return patchSurfaceGradient(pp, UwFacePoints);
++}
++
++
+ tmp<scalarField> faceViscousNormal
+ (
+     const fvPatch& patch,
+diff --git a/src/solids4FoamModels/fluidModels/fvPatchFields/wallNormalMomentum/wallNormalMomentum.H b/src/solids4FoamModels/fluidModels/fvPatchFields/wallNormalMomentum/wallNormalMomentum.H
+index 95b310e70..9e6138fba 100644
+--- a/src/solids4FoamModels/fluidModels/fvPatchFields/wallNormalMomentum/wallNormalMomentum.H
++++ b/src/solids4FoamModels/fluidModels/fvPatchFields/wallNormalMomentum/wallNormalMomentum.H
+@@ -176,6 +176,14 @@ tmp<scalarField> faceViscousNormal
+     const volScalarField& mu
+ );
+ 
++//- Return the surface gradient at the faces of a patch of the velocity Uw
++//  given at its face centres (the rows normal to the faces are zero)
++tmp<tensorField> wallSurfaceGradient
++(
++    const fvPatch& patch,
++    const vectorField& Uw
++);
++
+ } // End namespace wallNormalMomentum
+ 
+ } // End namespace Foam
+-- 
+2.54.0 (Apple Git-157)
+

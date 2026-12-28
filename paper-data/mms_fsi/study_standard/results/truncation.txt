@@ -1,0 +1,27 @@
+     -lm -o <isolated build>/platforms/linux64GccDPInt32Opt/bin/mmsTruncation
+n32 0.005 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.20179862071 exact div(U) from faces, max 0.0508384320579 residual L2 0.110654431711 
+n32 0.0025 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.20179862071 exact div(U) from faces, max 0.0508384320579 residual L2 0.110521557092 
+n32 0.00125 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.20179862071 exact div(U) from faces, max 0.0508384320579 residual L2 0.110559958913 
+n32 0.000625 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.20179862071 exact div(U) from faces, max 0.0508384320579 residual L2 0.110573478652 
+n32 0.0003125 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.20179862071 exact div(U) from faces, max 0.0508384320579 residual L2 0.110577051036 
+n32 0.00015625 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.20179862071 exact div(U) from faces, max 0.0508384320579 residual L2 0.110577950215 
+n32 0.000078125 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.20179862071 exact div(U) from faces, max 0.0508384320579 residual L2 0.110578174666 
+n64 0.005 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.7064417364 exact div(U) from faces, max 0.0139342491926 residual L2 0.0489705288384 
+n64 0.0025 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.7064417364 exact div(U) from faces, max 0.0139342491926 residual L2 0.0484200458312 
+n64 0.00125 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.7064417364 exact div(U) from faces, max 0.0139342491926 residual L2 0.0484537815489 
+n64 0.000625 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.7064417364 exact div(U) from faces, max 0.0139342491926 residual L2 0.0484723039623 
+n64 0.0003125 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.7064417364 exact div(U) from faces, max 0.0139342491926 residual L2 0.0484775206412 
+n64 0.00015625 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.7064417364 exact div(U) from faces, max 0.0139342491926 residual L2 0.0484788573564 
+n64 0.000078125 source: max |fvOption -/+ exact f(C(t),t)| 9.93013661299e-16 of 9.7064417364 exact div(U) from faces, max 0.0139342491926 residual L2 0.0484791931067 
+32 0.0025 diff 7.353e-03 max 1.523e-02 
+32 0.00125 diff 1.803e-03 max 3.748e-03 order 2.03
+32 0.000625 diff 4.457e-04 max 9.281e-04 order 2.02
+32 0.0003125 diff 1.108e-04 max 2.308e-04 order 2.01
+32 0.00015625 diff 2.761e-05 max 5.755e-05 order 2.00
+32 0.000078125 diff 6.891e-06 max 1.437e-05 order 2.00
+64 0.0025 diff 7.355e-03 max 1.538e-02 
+64 0.00125 diff 1.803e-03 max 3.787e-03 order 2.03
+64 0.000625 diff 4.458e-04 max 9.380e-04 order 2.02
+64 0.0003125 diff 1.108e-04 max 2.333e-04 order 2.01
+64 0.00015625 diff 2.762e-05 max 5.817e-05 order 2.00
+64 0.000078125 diff 6.894e-06 max 1.452e-05 order 2.00

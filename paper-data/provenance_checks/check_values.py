@@ -32,20 +32,6 @@ r = table("ring_flux_treatment.csv")
 for c in ("ux", "uy"):
     print(f"  {c}: {largest(column(r, f'flux_{c}_m'), column(r, f'meanRemoved_{c}_m')):.2e}")
 
-print("Collapsible channel: effect of the viscous term on the wall-midpoint history (% of peak)")
-for name, label in (("wallcell", "wall-cell operator (PR 777)"), ("wallface", "wall-face operator (PR 860)")):
-    r = table(f"collapsible_viscous_term_{name}.csv")
-    line = [f"{k} {100 * largest(column(r, f'{k}_acc_uy_m'), column(r, f'{k}_full_uy_m')):.4f}" for k in ("iqn", "rn")]
-    if "iqn_zero_uy_m" in r[0]:
-        line.append(f"iqn from zero gradient {100 * largest(column(r, 'iqn_zero_uy_m'), column(r, 'iqn_full_uy_m')):.4f}")
-    print(f"  {label}: acc. to full: " + ", ".join(line))
-
-print("Collapsible channel L3, Robin-Neumann: change from the all-measure test at 1e-4 (% of peak, 0.216 m)")
-r = table("collapsible_tolerances.csv")
-for k in r[0]:
-    if k not in ("time_s", "all1e-4_uy_m"):
-        print(f"  {k[:-5]}: {100 * largest(column(r, 'all1e-4_uy_m'), column(r, k), 0.216):.4f}")
-
 print("FSI3 L1: effect of the viscous term (wall-cell operator), last two periods before t = 6.05 s")
 q = {x["name"]: x for x in table("fsi3_l1_viscous_term/qoi.csv")}
 for k in ("ux_midrange", "ux_amplitude", "uy_midrange", "uy_amplitude", "drag_midrange", "drag_amplitude",

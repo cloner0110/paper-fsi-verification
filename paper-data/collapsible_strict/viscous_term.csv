@@ -1,0 +1,36 @@
+comparison,max_pct_to_3.5s,max_pct_to_1.5s
+control: zero gradient from rest vs stored,0.0000,0.0000
+control: full from rest vs stored,0.0000,0.0000
+control: RN full vs stored,0.0000,0.0000
+stored iqn_acc -> iqn_full,0.1001,0.1001
+stored iqn_zero -> iqn_full,0.1907,0.1854
+stored rn_acc -> rn_full,0.7797,0.7626
+face: IQN 1e-5 full -> RN 1e-4 full,0.0424,0.0377
+"face: IQN full, 1e-4 -> 1e-5",0.0370,0.0370
+"face: IQN acc, 1e-4 -> 1e-5",0.0400,0.0327
+cell_zg -> full,0.1236,0.0739
+cell_acc -> full,0.0790,0.0499
+cell_zg -> acc,0.1641,0.1120
+cell_rn_acc -> rn_full,0.0021,0.0015
+cell_full -> rn_full,0.1154,0.1154
+face_either_zg -> full,0.2484,0.2173
+face_either_acc -> full,0.0782,0.0782
+face_either_zg -> acc,0.2161,0.1740
+face_either_rn_acc -> rn_full,0.0045,0.0037
+face_either_full -> rn_full,0.0800,0.0800
+face_all_zg -> full,0.2114,0.1734
+face_all_acc -> full,0.0336,0.0336
+face_all_zg -> acc,0.2206,0.1724
+face_all_rn_acc -> rn_full,0.0045,0.0037
+face_all_full -> rn_full,0.0529,0.0529
+face_all5_acc -> full,0.0194,0.0130
+faceifd_all_zg -> full,0.1240,0.0494
+faceifd_all_acc -> full,0.0560,0.0345
+faceifd_all_zg -> acc,0.1285,0.0402
+faceifd_all_rn_acc -> rn_full,0.0045,0.0037
+faceifd_all_full -> rn_full,0.0818,0.0818
+faceifd_all5_zg -> full,0.1311,0.1100
+faceifd_all5_acc -> full,0.0114,0.0100
+faceifd_all5_zg -> acc,0.1256,0.1008
+faceifd_all5_rn_acc -> rn_full,0.0045,0.0037
+faceifd_all5_full -> rn_full,0.0225,0.0215
