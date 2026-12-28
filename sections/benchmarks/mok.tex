@@ -9,7 +9,8 @@ The top $0.125\,\mathrm{m}$ of each side wall is an opening fixed in space: the 
 The membrane, $0.002\,\mathrm{m}$ thick below $y = 0$, is clamped at both ends and traction free underneath ($E_S = 250\,\mathrm{Pa}$, $\nu_S = 0$, $\rho_S = 500\,\mathrm{kg/m^3}$, St Venant--Kirchhoff); fluid and membrane start from rest.
 The QoIs are the peak, trough and mean of the vertical displacement of the membrane midpoint over $t = 20$--$70\,\mathrm{s}$; this is the group-B definition below.
 
-solids4foam is run on uniform $n^2$ fluid meshes, $n = 16$, $32$, $64$, $96$ and $128$, with $\Delta t = 0.2$, $0.1$, $0.05$, $0.025$ and $0.025\,\mathrm{s}$ (combined refinement), and a membrane of $n\times8$ high-order solid cells; the fluid mesh is moved by a Laplacian of the displacement with a uniform diffusivity, without non-orthogonal correction (Section~\ref{sec:fluid_mesh_motion}).
+%solids4foam is run on
+The fluid domain is discretised using uniform $n^2$ meshes, $n = 16$, $32$, $64$, $96$ and $128$, with $\Delta t = 0.2$, $0.1$, $0.05$, $0.025$ and $0.025\,\mathrm{s}$ (combined refinement), and a membrane of $n\times8$ high-order solid cells; the fluid mesh is moved by a Laplacian of the displacement with a uniform diffusivity, without non-orthogonal correction (Section~\ref{sec:fluid_mesh_motion}).
 The coupling is IQN-ILS with the all-measure test at $10^{-5}$ and the full interface pressure condition~\eqref{eq:interface_pressure}; the non-final PIMPLE outer correctors are relaxed ($p$ 0.3, $\mathbf{U}$ 0.7), with up to 100 correctors under residual control.
 Without relaxation the outer loop does not converge in some steps, and the inexact fluid response stalls the coupling above the tolerance or, on $128^2$, makes it diverge, and a non-orthogonal correction in the mesh equation, lagged by one coupling iteration, stalls the coupling on $128^2$ (Appendix~\ref{app:lessons}).
 
@@ -79,4 +80,5 @@ On $96^2$ and $128^2$ the wall faces at the lower corners of the openings, where
 A long-established benchmark can be ill defined, and a published reference implementation can solve a different problem from the one it is cited for: the Kratos tutorial example moves the openings that define group B.
 With the openings fixed, two independent codes converge towards each other to within about $1\%$, and both place the peak and trough above every published group-B value, which appear to be under-resolved single-mesh results.
 An outlet condition that differs only by a viscous traction changes the trough by more than a per cent, as much as the remaining code-to-code differences.
-Where the coupling appears not to converge, the fluid outer loop and the mesh-motion equation should be checked before the coupling algorithm.
+%Where the coupling appears not to converge, the fluid outer loop and the mesh-motion equation should be checked before the coupling algorithm.
+When the FSI coupling fails to converge, insufficient convergence of the fluid and mesh-motion equations should be investigated as a potential cause.

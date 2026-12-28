@@ -31,7 +31,7 @@ The outlet has a fixed pressure and the backflow-stabilised traction $\boldsymbo
 The flap is neo-Hookean ($\nu_S = 0.45$) with $\mu^* = 64.2\,\mathrm{kPa}$, the continuum limit of a zero-flow calibration against the measured buoyant deflection on four nested solid meshes ($63.95\,\mathrm{kPa}$, GCI $0.7\%$); $\mu^*$ is not recalibrated per mesh, which would change the problem under refinement.
 The QoI is the steady vertical tip deflection $u_y$, averaged over $t = 40$--$45\,\mathrm{s}$.
 
-The fluid meshes L1--L3 are non-nested cfMesh octree meshes~\citep{Juretic2015cfMesh} refined around the flap and the path of its tip (Table~\ref{tab:hessenthaler_meshes}, Fig.~\ref{fig:hessenthaler_geom}b); the solid mesh ($12 \times 8 \times 65$ hexahedra, total Lagrangian) is the same on every level.
+The fluid meshes L1--L3 are non-nested octree meshes, generated with cfMesh \citep{Juretic2015cfMesh}, refined around the flap and the path of its tip (Table~\ref{tab:hessenthaler_meshes}, Fig.~\ref{fig:hessenthaler_geom}b); the solid mesh ($12 \times 8 \times 65$ hexahedra, total Lagrangian) is the same on every level.
 The fluid uses $\Delta t = 0.002\,\mathrm{s}$ and a blend of $75\%$ linear and $25\%$ linear-upwind convection (first-order upwind lowers the tip deflection by $17\%$); the coupling is IQN-ILS with AMI transfer and the all-measure test at $10^{-4}$, with at most 60 iterations per step.
 The primary solutions use the full interface pressure condition~\eqref{eq:interface_pressure} (acceleration and viscous terms; the fluid carries no body force); the acceleration-only form and a zero normal gradient, computed with an earlier code version that gives the same L1 tip to $0.005\,\mathrm{mm}$, are sensitivity checks.
 
@@ -52,7 +52,7 @@ The primary solutions use the full interface pressure condition~\eqref{eq:interf
 \end{table}
 
 \paragraph{Reference solution.}
-No independent numerical solution exists, so the reference is categorised as D. Quasi-monolithic solutions on the same meshes~\citep{CardiffBatistic2026QM}, of the same lineage, also increase with refinement and lie within $0.6\%$ of ours on L3, a consistency check rather than a reference.
+No independent numerical solution exists, so the reference is categorised as D. Quasi-monolithic solutions on the same meshes~\citep{CardiffBatistic2026QM}, of the same lineage, lie within $0.6\%$ of ours on L3, a consistency check rather than a reference.
 
 \paragraph{Verification results.}
 \begin{table}[htbp]
