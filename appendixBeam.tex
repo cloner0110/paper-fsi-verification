@@ -12,32 +12,31 @@ Its reference values, $u_x(A) = 5.95\times10^{-5}\,\mathrm{m}$ and $F_x = 1.33\,
 \paragraph{The published inflow.}
 The printed bi-parabolic inlet profile has a peak of $0.3\,\mathrm{m/s}$ and hence an area mean of $0.133\,\mathrm{m/s}$; the published text states a mean of $0.15\,\mathrm{m/s}$ ($Re \approx 25$), and the preprint a velocity of $0.2\,\mathrm{m/s}$ with $Re = 40$, which with the plate height ($0.2\,\mathrm{m}$) and $\nu_F = 10^{-3}\,\mathrm{m^2/s}$ corresponds to a velocity scale of $0.2\,\mathrm{m/s}$.
 The three statements cannot all hold.
-The sequences below reproduce the reference values to their stated accuracy only with a $0.2\,\mathrm{m/s}$ peak, whereas the printed profile gives $1.8$ times those values on every level, and an independent code gives the same factor (below).
+The sequences below approach the reference values only with a $0.2\,\mathrm{m/s}$ peak: on L1--L3 the printed profile multiplies the displacement by $1.76$--$1.77$ and the drag by $1.80$--$1.81$, so its extrapolated values are $1.8$ times the reference values, and an independent code gives the same factor between the two inflows (below).
 We therefore take the printed $0.3\,\mathrm{m/s}$ peak to be an error in the published definition; the author has confirmed that the reference computations used the published bi-parabolic profile with a peak of $0.2\,\mathrm{m/s}$ (T.~Richter, private communication, November 2026), which is the corrected inflow solved here.
 An earlier same-lineage calculation~\citep{Tukovic2018} with the $0.2\,\mathrm{m/s}$ peak is close to the reference values, but its transverse displacement at A, about twelve times ours, indicates a plate placed $0.05\,\mathrm{m}$ further downstream, so it is not a solution of the same problem.
 
 \paragraph{Sequences.}
-Both inflows were computed on the half domain with the set-up of Section~\ref{sec:beam} (Table~\ref{tab:beam_seq}).
-The non-spatial errors are small against the L3-to-L4 changes: coupling tolerances from $10^{-4}$ to $10^{-8}$ change $u_x(A)$ and $F_x$ by at most $2\times10^{-6}$ (relative), the initial state by at most $1.6\times10^{-6}$, and halving $\Delta t$, which acts on the steady state through the momentum interpolation, by $8\times10^{-5}$ in $u_x(A)$ on L4, about $1/240$ of the L3-to-L4 change.
-The build used (Table~\ref{tab:provenance}) predates the interpolation-weight correction of Appendix~\ref{app:lessons}, which cannot affect this conformal, directly mapped interface; an L2 rerun with the correction gives bit-identical histories.
+Both inflows were computed on the half domain with the set-up of Section~\ref{sec:beam}, the corrected inflow on L1--L4 and the printed inflow on L1--L3 (Table~\ref{tab:beam_seq}).
+\hl{[pending: coupling-tolerance and time-step checks with the reported set-up]}
 
 \begin{table}[htbp]
 	\centering
 	\footnotesize
 	\setlength{\tabcolsep}{6pt}
-	\caption{Beam in cross-flow on the geometry of \citet{Richter2012}: steady $u_x(A)$ and $F_x$ for the corrected inflow (peak $0.2\,\mathrm{m/s}$) and for the printed inflow (peak $0.3\,\mathrm{m/s}$), with observed orders from L1--L3 and L2--L4, against the reference values. L4 for the printed inflow is the mean over $t = 4.0$--$4.5\,\mathrm{s}$, after a damped $7.9\,\mathrm{Hz}$ bending oscillation has decayed. Source: \texttt{paper-data/beam\_richter/} (\texttt{r02\_sequence.csv}, \texttt{production\_sequence.csv}).}
+	\caption{Beam in cross-flow on the geometry of \citet{Richter2012}: steady $u_x(A)$ and $F_x$ for the corrected inflow (peak $0.2\,\mathrm{m/s}$) and for the printed inflow (peak $0.3\,\mathrm{m/s}$), with observed orders from L1--L3 and, for the corrected inflow, L2--L4, against the reference values. Values are means over the last $0.5\,\mathrm{s}$. Source: \texttt{paper-data/beam\_final/}.}
 	\label{tab:beam_seq}
 	\begin{tabular}{lrrrr}
 		\toprule
 		& \multicolumn{2}{c}{peak $0.2\,\mathrm{m/s}$ (corrected)} & \multicolumn{2}{c}{peak $0.3\,\mathrm{m/s}$ (as printed)} \\
 		Level & $u_x(A)$ ($10^{-5}\,\mathrm{m}$) & $F_x$ (N) & $u_x(A)$ ($10^{-5}\,\mathrm{m}$) & $F_x$ (N) \\
 		\midrule
-		L1 & 4.617 & 1.1988 & 8.139 & 2.1574 \\
-		L2 & 5.479 & 1.2844 & 9.626 & 2.3057 \\
-		L3 & 5.831 & 1.3166 & 10.245 & 2.3636 \\
-		L4 & 5.944 & 1.3272 & 10.448 & 2.3831 \\
+		L1 & 4.536 & 1.1855 & 8.037 & 2.1440 \\
+		L2 & 5.392 & 1.2722 & 9.489 & 2.2875 \\
+		L3 & 5.752 & 1.3063 & 10.113 & 2.3467 \\
+		L4 & 5.880 & 1.3191 & -- & -- \\
 		\midrule
-		Order, L1--L3 / L2--L4 & 1.29 / 1.64 & 1.41 / 1.60 & 1.26 / 1.61 & 1.36 / 1.58 \\
+		Order, L1--L3 / L2--L4 & 1.25 / 1.49 & 1.34 / 1.42 & 1.22 / -- & 1.28 / -- \\
 		\citet{Richter2012} & 5.95 & 1.33 & 5.95 & 1.33 \\
 		\bottomrule
 	\end{tabular}
@@ -45,6 +44,6 @@ The build used (Table~\ref{tab:provenance}) predates the interpolation-weight co
 
 \paragraph{Independent solution.}
 The Kratos Multiphysics~10.3~\citep{Dadvand2010} solution of Section~\ref{sec:beam} (P1/P1 stabilised fluid on tetrahedra from the split hexahedra of L1--L3, total Lagrangian St Venant--Kirchhoff plate, Dirichlet--Neumann coupling with MVQN; \texttt{paper-data/kratos\_beam\_richter/}) gives, on L3, a displacement $1.759$ times larger with the printed inflow than with the corrected one (ours: $1.758$), so an independent code also reaches the reference values only with the $0.2\,\mathrm{m/s}$ peak.
-With the corrected inflow its L3 $u_x(A)$, $5.970\times10^{-5}\,\mathrm{m}$, is $0.34\%$ above the reference value; the two codes approach the displacement from opposite sides, and their conditional Richardson values differ by $0.5\%$.
-Its force from the interface reactions extrapolates to $1.3324\,\mathrm{N}$, against our $1.3325\,\mathrm{N}$ (and $2.3931$ against $2.3928\,\mathrm{N}$ for the printed inflow).
+With the corrected inflow its L3 $u_x(A)$, $5.970\times10^{-5}\,\mathrm{m}$, is $0.34\%$ above the reference value; the two codes approach the displacement from opposite sides, and their conditional Richardson values differ by $0.3\%$.
+Its force from the interface reactions extrapolates to $1.3324\,\mathrm{N}$, against our $1.3268\,\mathrm{N}$.
 Neither sequence is shown to be asymptotic, so the category stays C; a fifth level of our sequence (L5, about $3.3\times10^{7}$ fluid cells), estimated at $340$--$930$ node-hours on 128-core nodes, would be needed to confirm it.

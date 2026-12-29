@@ -37,7 +37,7 @@ The QoIs are the angular frequency $\omega$ and the wet/dry frequency ratio; the
 \end{table}
 
 A quadrant is computed with symmetry planes and the high-order small-strain solid unless stated, on meshes refined by factors 1, 2 and 4 (L1--L3) at 100 steps per period, with 25--100 steps per period on L2.
-IQN-ILS and Robin--Neumann both use the full interface pressure condition~\eqref{eq:interface_pressure}, made consistent with zero net flux in this enclosed domain by subtracting the mean of the prescribed gradient; the flux treatment of Section~\ref{sec:coupling_algorithms} with the face-based viscous term instead changes the frequencies by at most $2.4\times10^{-7}$ relative and the ratio errors by at most $2.4\times10^{-5}$ percentage points.
+IQN-ILS and Robin--Neumann both use the full interface pressure condition~\eqref{eq:interface_pressure}, with the flux treatment of Section~\ref{sec:coupling_algorithms} for this enclosed domain, the all-measure test at $10^{-6}$ and residual control of the fluid outer loop.
 
 \paragraph{Reference solution.}
 The reference is the exact linear eigenvalue of a plane-strain continuum ring loaded by the exact potential-flow added-mass traction, computed by Chebyshev collocation; refining the collocation changes the frequencies by $\approx5\times10^{-8}$, so this reference is categorised as A (values in Table~\ref{tab:refvals_ring}, Appendix~\ref{app:reference_values}).
@@ -49,28 +49,28 @@ Two codes that share no component with solids4foam reproduce the exact response 
 	\centering
 	\small
 	\setlength{\tabcolsep}{5pt}
-	\caption{Ring added-mass problem: errors of the frequency and of the wet/dry frequency ratio against the exact solution (high-order solid, IQN-ILS). Steps: time steps per period. Source: \texttt{paper-data/ring\_added\_mass\_mwp/}.}
+	\caption{Ring added-mass problem: errors of the frequency and of the wet/dry frequency ratio against the exact solution (high-order solid, IQN-ILS). Steps: time steps per period. Source: \texttt{paper-data/ring\_added\_mass\_final/}.}
 	\label{tab:ring}
 	\begin{tabular}{lrrrrr}
 		\toprule
 		Added mass & Mesh & Steps & $\omega$ (rad/s) & Error in $\omega$ & Error in ratio \\
 		\midrule
-		dry & L1 & 100 & 2.55254 & $-0.098\%$ & -- \\
-		dry & L3 & 100 & 2.55173 & $-0.129\%$ & -- \\
-		dry & L2 & 25 & 2.50576 & $-1.929\%$ & -- \\
-		strong ($m^*=10.08$) & L1 & 100 & 0.76743 & $-0.159\%$ & $-0.061\%$ \\
-		strong & L2 & 100 & 0.76768 & $-0.126\%$ & $-0.016\%$ \\
-		strong & L3 & 100 & 0.76763 & $-0.134\%$ & $-0.004\%$ \\
-		strong & L2 & 25 & 0.75371 & $-1.944\%$ & $-0.016\%$ \\
-		strong & L2 & 50 & 0.76472 & $-0.512\%$ & $-0.017\%$ \\
+		dry & L1 & 100 & 2.55271 & $-0.091\%$ & -- \\
+		dry & L3 & 100 & 2.55174 & $-0.129\%$ & -- \\
+		dry & L2 & 25 & 2.50580 & $-1.927\%$ & -- \\
+		strong ($m^*=10.08$) & L1 & 100 & 0.76744 & $-0.158\%$ & $-0.067\%$ \\
+		strong & L2 & 100 & 0.76768 & $-0.126\%$ & $-0.018\%$ \\
+		strong & L3 & 100 & 0.76763 & $-0.133\%$ & $-0.004\%$ \\
+		strong & L2 & 25 & 0.75371 & $-1.944\%$ & $-0.017\%$ \\
+		strong & L2 & 50 & 0.76472 & $-0.511\%$ & $-0.018\%$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 Table~\ref{tab:ring} gives the frequency and ratio errors.
 \begin{itemize}
-	\item \emph{Time.} The temporal orders of the frequency are 1.89--1.90 at every level, and Richardson extrapolation in time brings every frequency within $+0.018\%$ of the exact value, so the residual error of $\approx-0.13\%$ at 100 steps per period is the phase error of BDF2.
-	\item \emph{Space.} With the high-order solid the frequency changes by at most $0.03\%$ between meshes, too little to define an order. The wet/dry ratio, in which the common time error cancels, converges at orders 1.84--1.90 to within $-0.004\%$.
-	This ratio is also insensitive to the solid discretisation: the standard second-order solid is $20.7\%$ too stiff in bending on the coarsest mesh and $1.6\%$ on the finest, yet the wet/dry ratios of the two solids agree to $0.002\%$ on the finest mesh.
+	\item \emph{Time.} The temporal orders of the frequency are 1.89--1.90 at every level, and Richardson extrapolation in time brings every frequency within $+0.020\%$ of the exact value, so the residual error of $\approx-0.13\%$ at 100 steps per period is the phase error of BDF2.
+	\item \emph{Space.} With the high-order solid the frequency changes by at most $0.03\%$ between meshes, too little to define an order. The wet/dry ratio, in which the common time error cancels, converges at orders 1.86--1.91 to within $-0.004\%$.
+	This ratio is also insensitive to the solid discretisation: the standard second-order solid is $20.7\%$ too stiff in bending on the coarsest mesh and $1.6\%$ on the finest, yet the wet/dry ratios of the two solids agree to $0.003\%$ on the finest mesh.
 %	\item \emph{Viscous layers.} The Stokes layer,
 %$\delta=\sqrt{2\nu_F/\omega}=2.9\times10^{-4}$ to
 %$5.1\times10^{-4}\,\mathrm{m}$, is unresolved at every refinement
@@ -92,7 +92,7 @@ potential sensitivity to boundary-layer resolution depending on
 the numerical formulation employed. Alternatively, the benchmark
 can be reproduced using an inviscid fluid formulation with slip
 boundary conditions.
-	\item \emph{Coupling.} IQN-ILS and Robin--Neumann agree to $4\times10^{-4}\%$ in frequency and $0.001\%$ per period in amplitude loss, and both lose amplitude at the BDF2 dissipation rate to within $0.05\%$ per period; Robin--Neumann needs 3.7 times as many iterations at the strong level. With a zero normal pressure gradient on the interface instead, IQN-ILS lost up to $2.1\%$ per period on L1 at the strong level, halving with each refinement and independent of the coupling tolerance, time step, amplitude and viscosity: the $O(h)$ error of the omitted wall-acceleration term, which shifted the frequency on L1 by only $+0.13\%$ (Appendix~\ref{app:lessons}).
+	\item \emph{Coupling.} IQN-ILS and Robin--Neumann agree to $4\times10^{-4}\%$ in frequency and $0.001\%$ per period in amplitude loss, and both lose amplitude at the BDF2 dissipation rate to within $0.05\%$ per period; Robin--Neumann needs 3.9 times as many iterations at the strong level. With a zero normal pressure gradient on the interface instead, IQN-ILS lost up to $2.1\%$ per period on L1 at the strong level, halving with each refinement and independent of the coupling tolerance, time step, amplitude and viscosity: the $O(h)$ error of the omitted wall-acceleration term, which shifted the frequency on L1 by only $+0.13\%$ (Appendix~\ref{app:lessons}).
 \end{itemize}
 
 \paragraph{Key findings.}

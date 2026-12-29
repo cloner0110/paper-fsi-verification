@@ -72,29 +72,29 @@ Between Featflow levels 3 and 4 the FSI3 values change by $1.6$--$4.5\%$, except
 \begin{table}[htbp]
 	\centering
 	\footnotesize
-	\caption{Turek--Hron FSI1 with the high-order (cubic) solid: steady QoIs on three levels, observed orders from 1x--2x--4x, Richardson values with the observed order and GCIs of 4x (drag and lift: provisional; $u_x$ is not extrapolated owing to the influence of the stress singularities at the flag-tip corners), the Featflow finest level, and the differences from it. Source: \texttt{paper-data/fsi1\_final/}.}
+	\caption{Turek--Hron FSI1 with the high-order (cubic) solid: steady QoIs on three levels, observed orders from 1x--2x--4x, Richardson values with the observed order and GCIs of 4x (drag and lift: provisional; $u_x$ is not extrapolated owing to the influence of the stress singularities at the flag-tip corners), the Featflow finest level, and the differences from it. Source: \texttt{paper-data/fsi1\_cubic/}.}
 	\label{tab:fsi1_ho}
 	\begin{tabular}{lrrrr}
 		\toprule
 		Level (cells, fluid + solid) & $u_x$ ($10^{-5}\,\mathrm{m}$) & $u_y$ ($10^{-4}\,\mathrm{m}$) & drag (N/m) & lift (N/m) \\
 		\midrule
-		1x (5\,966) & 2.2090 & 8.0875 & 14.2218 & 0.75823 \\
-		2x (23\,864) & 2.2397 & 8.1563 & 14.2669 & 0.76164 \\
-		4x (95\,456) & 2.2555 & 8.1729 & 14.2830 & 0.76272 \\
+		1x (5\,966) & 2.2093 & 8.0745 & 14.2218 & 0.75811 \\
+		2x (23\,864) & 2.2398 & 8.1525 & 14.2669 & 0.76160 \\
+		4x (95\,456) & 2.2555 & 8.1731 & 14.2830 & 0.76271 \\
 		\midrule
-		Observed order & 0.97 & $\approx2$ & 1.5 & 1.7 \\
-		Richardson value & -- & 8.1782 & 14.2918 & 0.76322 \\
-		GCI (4x) & -- & $0.08\%$ & $0.08\%$ & $0.08\%$ \\
+		Observed order & 0.97 & 1.9 & 1.5 & 1.7 \\
+		Richardson value & -- & 8.1806 & 14.2918 & 0.76322 \\
+		GCI (4x) & -- & $0.11\%$ & $0.08\%$ & $0.08\%$ \\
 		Featflow, finest level & 2.2705 & 8.2088 & 14.2943 & 0.76375 \\
-		4x difference from Featflow & $-0.66\%$ & $-0.44\%$ & $-0.08\%$ & $-0.14\%$ \\
-		Richardson difference from Featflow & -- & $-0.37\%$ & $-0.02\%$ & $-0.07\%$ \\
+		4x difference from Featflow & $-0.66\%$ & $-0.43\%$ & $-0.08\%$ & $-0.14\%$ \\
+		Richardson difference from Featflow & -- & $-0.34\%$ & $-0.02\%$ & $-0.07\%$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
 \emph{FSI1} (Table~\ref{tab:fsi1_ho}).
 All four QoIs approach the Featflow values monotonically from below and on 4x lie within $0.66\%$ of them.
-The observed order of $u_y$ is about two, but its Richardson value lies $0.37\%$ below Featflow against a GCI of $0.08\%$, so the estimated mesh error does not explain this gap; nor does the $0.19\%$ spread of the Featflow levels, and its cause is not identified.
+The observed order of $u_y$ is about two, but its Richardson value lies $0.34\%$ below Featflow against a GCI of $0.11\%$, so the estimated mesh error does not explain this gap; nor does the $0.19\%$ spread of the Featflow levels, and its cause is not identified.
 The Richardson values of the drag and the lift, at orders of $1.5$ and $1.7$, lie within their provisional GCIs of Featflow.
 The tip displacement $u_x$ is about $90\%$ wall shear, much of it next to the two $270^\circ$ re-entrant trailing corners of the flag, where the fluid stress is singular (Stokes exponent $0.54$); its error is expected to converge only as about $h^{0.54}$, so $u_x$, at an observed order of $0.97$ and $0.66\%$ below Featflow on 4x, is not extrapolated, and it is the QoI most sensitive to the interface pressure condition.
 

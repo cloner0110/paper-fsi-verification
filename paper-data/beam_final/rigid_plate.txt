@@ -1,0 +1,8 @@
+diag/L1_rigid_full t  22.013 Fx 1.18551336 oe 1.3e-12 | Fy 0.0896485 oe 1.0e-11
+diag/L2_rigid_full t  22.013 Fx 1.27219847 oe 6.0e-13 | Fy 0.0954571 oe 1.3e-11
+diag/rig_f1_zg t  18.012 Fx 1.19633633 oe 8.3e-07 | Fy 0.0968539 oe 1.4e-05
+diag/rig_f2_zg t  18.012 Fx 1.28108912 oe 4.8e-12 | Fy 0.1007751 oe 5.1e-11
+diag/rig_f3_zg t  18.012 Fx 1.30392622 oe 4.5e-12 | Fy 0.1028037 oe 3.4e-11
+diag/rig_f3_full t  18.012 Fx 1.29616659 oe 4.5e-12 | Fy 0.0983849 oe 3.6e-11
+diag/rig_f4_zg t  14.013 Fx 1.31333175 oe 3.4e-11 | Fy 0.1035727 oe 1.7e-09
+diag/rig_f4_full t  14.013 Fx 1.30634676 oe 3.4e-11 | Fy 0.0997043 oe 1.8e-09

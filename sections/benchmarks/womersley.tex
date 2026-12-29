@@ -16,7 +16,7 @@ circumferential direction. The meshes are refined in the axial and
 radial directions by factors of 1, 2 and 4 (L1--L3) at 200 steps
 per period, with 50--400 steps per period on L2.
 %The one-cell wedge meshes are refined by factors 1, 2 and 4 (L1--L3) at 200 steps per period, with 50--400 steps per period on L2.
-The solid is the standard small-strain variant; the coupling is Robin--Neumann with the full interface pressure condition~\eqref{eq:interface_pressure} and the either-measure test at $10^{-6}$, with IQN-ILS for comparison; the pressure-equation flux on the ends is built from the boundary velocity (flux-consistent ends).
+The solid is the standard small-strain variant; the coupling is Robin--Neumann with the full interface pressure condition~\eqref{eq:interface_pressure} and the all-measure test at $10^{-6}$, with IQN-ILS and the same condition for comparison, and residual control of the fluid outer loop; the pressure-equation flux on the ends is built from the boundary velocity (flux-consistent ends).
 
 \paragraph{Reference solution.}
 The reference is the exact linear solution for a thick linear-elastic cylinder coupled to the linearised Navier--Stokes equations, computed by Chebyshev collocation; 8 and 24 intervals agree to $\approx10^{-11}$, so this reference is categorised as A.
@@ -26,7 +26,7 @@ It reduces to Womersley's thin-wall equation (Filonova et al., Eq.~41) as $h/R\t
 
 % Table womersley: driver output (main study) with the face-based viscous
 % term of the full interface pressure condition; data in
-% paper-data/full_pressure_reruns/womersley/.
+% paper-data/womersley_final/.
 \begin{table}[htbp]
 	\centering
 	\small
@@ -38,21 +38,21 @@ It reduces to Womersley's thin-wall equation (Filonova et al., Eq.~41) as $h/R\t
 		Quantity & Mesh order & Time order & Finest-mesh error \\
 		\midrule
 		velocity profile (max.) & 2.05 & -- & $1.20\times10^{-3}$ \\
-		flow-rate amplitude & 2.05 & 2.04, 2.05 & $-3.17\times10^{-4}$ \\
-		flow-rate phase & 1.91 & 1.85, 1.91 & $7.6\times10^{-5}$ \\
-		wall displacement amplitude & 1.99 & 1.96, 1.97 & $-2.46\times10^{-4}$ \\
-		wall displacement phase & 1.44 & 2.14, 2.07 & $-1.21\times10^{-3}$ \\
-		wave speed & 2.01 & 1.94, 1.96 & $1.6\times10^{-6}$ \\
-		attenuation, $\mathrm{Im}(k)$ & -- & 2.11, 2.01 & $-2.00\times10^{-3}$ \\
+		flow-rate amplitude & 2.05 & 2.04, 2.05 & $-3.18\times10^{-4}$ \\
+		flow-rate phase & 1.91 & 1.85, 1.92 & $7.6\times10^{-5}$ \\
+		wall displacement amplitude & 1.99 & 1.96, 1.97 & $-2.48\times10^{-4}$ \\
+		wall displacement phase & 1.42 & 2.14, 2.07 & $-1.21\times10^{-3}$ \\
+		wave speed & 2.01 & 1.94, 1.97 & $1.6\times10^{-6}$ \\
+		attenuation, $\mathrm{Im}(k)$ & -- & 2.11, 2.04 & $-2.00\times10^{-3}$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-Every QoI converges at second order in time, and every QoI except the wall phase ($1.44$) in space (Table~\ref{tab:womersley}).
+Every QoI converges at second order in time, and every QoI except the wall phase ($1.42$) in space (Table~\ref{tab:womersley}).
 The temporal orders require the flux-consistent ends: with the usual mixed velocity condition and fixed pressure the end flux differs from the boundary-velocity flux by a term proportional to $\Delta t$ and the temporal orders fall towards one on every mesh; the remaining $O(\Delta t\,h)$ inconsistency, as at a standard fixed-pressure outlet, does not affect the orders (Appendix~\ref{app:lessons}).
 The attenuation error is $\approx-2\times10^{-3}$ on every mesh and time step, consistent with the level at which linear theory holds ($\approx10^{-3}$ in $k$, of which $\mathrm{Im}(k)$ is only $14\%$).
-At 200 steps per period the temporal error, from the L2 time study, exceeds the finest-mesh error for the wall amplitude ($3.9\times10^{-4}$) and the wave speed ($9.9\times10^{-5}$), so these finest-mesh errors contain partly cancelling spatial and temporal parts.
-The first-period start-up transient ($0.2$--$0.3\%$) does not reach periods 5 and 6 (period-to-period change $\le7\times10^{-5}$), and IQN-ILS and Robin--Neumann agree to $2.1\times10^{-4}$ or better in every QoI.
+At 200 steps per period the temporal error, from the L2 time study, exceeds the finest-mesh error for the wall amplitude ($3.9\times10^{-4}$) and the wave speed ($9.8\times10^{-5}$), so these finest-mesh errors contain partly cancelling spatial and temporal parts.
+The first-period start-up transient ($0.2$--$0.3\%$) does not reach periods 5 and 6 (period-to-period change $\le7\times10^{-5}$), and IQN-ILS and Robin--Neumann agree to $6\times10^{-6}$ or better in every QoI.
 
 \paragraph{Key findings.}
 The commonly used thin-wall theory differs from the exact thick-wall solution by more than the discretisation errors, so it can confirm neither convergence nor order.
