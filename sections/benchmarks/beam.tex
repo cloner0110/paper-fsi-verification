@@ -3,26 +3,27 @@
 %%-------------------------------------------------------------------
 
 \paragraph{Problem and purpose.}
-A thick elastic plate clamped to the floor of a three-dimensional duct~\citep{Richter2012} is the only steady three-dimensional case in the suite with flow around a solid obstacle; it tests three-dimensional coupling at small deformation and shows how an error in a published definition can be identified.
+A thick elastic plate clamped to the floor of a three-dimensional duct~\citep{Richter2012} stands in a steady flow; the case tests three-dimensional coupling at small deformation. It is a demanding test of spatial resolution, since the flow separates at the sharp edges of the plate and accurate displacements and forces require substantial mesh refinement.
 The duct is $(0, 1.5)\times(0, 0.4)\times(-0.4, 0.4)\,\mathrm{m}$, and the plate, $(0.4, 0.5)\times(0, 0.2)\times(-0.2, 0.2)\,\mathrm{m}$, is clamped to its floor; the plate is St Venant--Kirchhoff ($E_S = 1.4\,\mathrm{MPa}$, $\nu_S = 0.4$) and the fluid has $\rho_F = 1000\,\mathrm{kg/m^3}$ and $\nu_F = 10^{-3}\,\mathrm{m^2/s}$.
 The inflow is the bi-parabolic profile of~\citet{Richter2012} with a peak of $0.2\,\mathrm{m/s}$ (see Reference solution), the outlet has $p = 0$ with a zero normal velocity gradient, and the other walls are no-slip.
 The QoIs are the steady streamwise displacement $u_x(A)$ of the point $A = (0.45, 0.15, -0.15)\,\mathrm{m}$ and the steady drag $F_x$ on the plate.
 
-The half domain $z \le 0$ is computed with a symmetry plane on four levels, L1--L4 (fluid $8\,112$ to $4\,153\,344$ cells; 8 to 64 solid cells through the thickness), by transient-to-steady continuation at $\Delta t = 0.00625\,\mathrm{s}$ with IQN-ILS and the all-measure test at $10^{-5}$; the conformal interface is mapped face to face.
-The interface pressure has a zero normal gradient, which at the steady state omits only the viscous term of Equation~\eqref{eq:interface_pressure}; on two coarse meshes, the second twice as fine as the first, including it changes the tip displacement at $t = 1\,\mathrm{s}$ by $+0.9\%$ and $-0.2\%$ (Section~\ref{sec:coupling_algorithms}); it was not computed on L1--L4.
+The half domain $z \le 0$ is computed with a symmetry plane on four levels, L1--L4 (fluid $8\,112$ to $4\,153\,344$ cells; 8 to 64 solid cells through the thickness), by transient-to-steady continuation at $\Delta t = 0.00625\,\mathrm{s}$ from the converged flow around a rigid plate, with IQN-ILS, the all-measure test at $10^{-5}$ (absolute floor $10^{-12}\,\mathrm{m}$), residual control of the fluid outer loop and the full interface pressure condition~\eqref{eq:interface_pressure}; the conformal interface is mapped face to face.
+The pressure is singular at the sharp edges of the plate, so the results are sensitive to the interface pressure condition: a zero normal gradient changes the drag on a rigid plate by $0.9\%$, $0.7\%$ and $0.5\%$ on L1, L2 and L3.
 
 \paragraph{Reference solution.}
 The published reference values, $u_x(A) = 5.95\times10^{-5}\,\mathrm{m}$ and $F_x = 1.33\,\mathrm{N}$ with a stated accuracy of $1\%$, are extrapolated from five uniformly refined levels of an independent monolithic finite element code~\citep{Richter2012}.
-The printed inflow of~\citet{Richter2012}, with a peak of $0.3\,\mathrm{m/s}$, is inconsistent with the stated mean velocity and Reynolds number, and gives $1.8$ times the reference values; the author has confirmed that the reference values were computed with a $0.2\,\mathrm{m/s}$ peak (T.~Richter, private communication), which is the inflow solved here (Appendix~\ref{app:beam}).
-An independent Kratos Multiphysics~10.3 solution~\citep{Dadvand2010} on L1--L3 (Appendix~\ref{app:beam}) confirms the correction: the printed inflow multiplies its displacement by $1.759$ (ours: $1.758$).
-With the corrected inflow the two codes approach the displacement from opposite sides; the Kratos L3 value is $0.44\%$ above our L4 and its extrapolated force agrees with ours to $0.01\%$, but its apparent orders ($3.5$ and $1.8$) do not show it to be asymptotic.
+The printed inflow of~\citet{Richter2012}, with a peak of $0.3\,\mathrm{m/s}$, is inconsistent with the stated mean velocity and Reynolds number; the author has confirmed that the reference values were computed with a $0.2\,\mathrm{m/s}$ peak (T.~Richter, private communication), which is the inflow solved here (Appendix~\ref{app:beam}).
+An independent Kratos Multiphysics~10.3 solution~\citep{Dadvand2010} on L1--L3 (Appendix~\ref{app:beam}) shows the same effect of the inflow: on L3 the printed profile multiplies its displacement by $1.759$ (ours: $1.758$), to $1.76$ times the reference value.
+With the corrected inflow the two codes approach the displacement from opposite sides; the Kratos L3 value is $1.5\%$ above our L4 and the conditional Richardson values differ by $0.3\%$ (displacement) and $0.4\%$ (force), but its apparent orders ($3.5$ and $1.8$) do not show it to be asymptotic.
 The reference values are published only to three digits, their sequence is not tabulated, and neither independent sequence is shown to be asymptotic; hence, this reference is categorised as C.
 
 \paragraph{Verification results.}
-$u_x(A)$ and $F_x$ converge monotonically, at observed orders rising from $1.3$--$1.4$ (L1--L3) to $1.6$ (L2--L4), so the asymptotic range is suggested but not demonstrated, and no error bound is given (Table~\ref{tab:beam_seq}, Appendix~\ref{app:beam}).
-L4 lies within $0.1\%$ ($u_x(A)$) and $0.2\%$ ($F_x$) of the reference values, and the conditional Richardson values (Table~\ref{tab:refvals_other}) lie $0.5$--$0.8\%$ above them, within the stated $1\%$; this comparison was made only after the convergence had been assessed, and no setting was adjusted towards the reference.
-The iterative and temporal errors are negligible (Appendix~\ref{app:beam}); a fifth level, which would test whether the order stabilises, is estimated at $340$--$930$ node-hours.
+$u_x(A)$ and $F_x$ converge monotonically, at observed orders rising from $1.2$--$1.3$ (L1--L3) to $1.4$--$1.5$ (L2--L4), so the asymptotic range is suggested but not demonstrated, and no error bound is given (Table~\ref{tab:beam_seq}, Appendix~\ref{app:beam}).
+L4 lies $1.2\%$ ($u_x(A)$) and $0.8\%$ ($F_x$) below the reference values, and the conditional Richardson values (Table~\ref{tab:refvals_other}) lie within $0.3\%$ of them, inside the stated accuracy of $1\%$.
+\hl{[pending: coupling-tolerance and time-step checks with the reported set-up]}; a fifth level, which would test whether the order stabilises, is estimated at $340$--$930$ node-hours.
 
 \paragraph{Key findings.}
-A convergence study compared with the reference values can expose an error in a published definition: the printed inflow gives $1.8$ times the reference values on every level, the three statements of the inflow are mutually inconsistent, and an independent code confirms the correction.
-Two independent codes reach the stated $1\%$ from opposite sides, but neither observed order has been shown to stabilise.
+A convergence study compared with reference values can expose an error in a published definition, here confirmed by the author of the benchmark and supported by an independent code.
+With $4.2\times10^{6}$ fluid cells the displacement is still $2.2\%$ above that of the previous level, so a comparison on one or two meshes would say little.
+The conditional limits of two independent codes lie within the stated $1\%$ and are approached from opposite sides, but neither observed order has been shown to stabilise.

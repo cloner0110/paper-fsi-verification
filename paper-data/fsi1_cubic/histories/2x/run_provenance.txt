@@ -1,0 +1,4 @@
+final860 job 1372573 sonic51.compute 2134edf0d4e7c56fa91b6fda6aba100302feaef0 fsi1 L=2 ranks=8
+cancelled on 6152, resubmitted with --constraint=6542
+final860 job 1372995 sonic79.compute 2134edf0d4e7c56fa91b6fda6aba100302feaef0 fsi1 L=2 ranks=8
+meshdiff job 1474928 sonic82.compute 2134edf0d4e7c56fa91b6fda6aba100302feaef0 fsi1 L=2 ranks=8

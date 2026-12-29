@@ -20,7 +20,7 @@ For the manufactured solution the exact fields are given in closed form in Appen
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Ring added-mass problem: exact angular frequencies and wet/dry frequency ratios (parameters of Table~\ref{tab:ring_params}), and our values on L3 at 100 steps per period (high-order solid, IQN-ILS, full interface pressure condition~\eqref{eq:interface_pressure}). Source: \texttt{paper-data/ring\_added\_mass\_mwp/}.}
+	\caption{Ring added-mass problem: exact angular frequencies and wet/dry frequency ratios (parameters of Table~\ref{tab:ring_params}), and our values on L3 at 100 steps per period (high-order solid, IQN-ILS, full interface pressure condition~\eqref{eq:interface_pressure}). Source: \texttt{paper-data/ring\_added\_mass\_final/}.}
 	\label{tab:refvals_ring}
 	\begin{tabular}{lrrrr}
 		\toprule
@@ -28,8 +28,8 @@ For the manufactured solution the exact fields are given in closed form in Appen
 		\cmidrule(lr){2-3}\cmidrule(lr){4-5}
 		Added mass & $\omega$ (rad/s) & $\omega_\mathrm{wet}/\omega_\mathrm{dry}$ & $\omega$ (rad/s) & Error in ratio \\
 		\midrule
-		dry & 2.555042 & -- & 2.55173 & -- \\
-		weak ($m^* = 0.101$) & 2.435615 & 0.953258 & 2.43245 & $-0.0004\%$ \\
+		dry & 2.555042 & -- & 2.55174 & -- \\
+		weak ($m^* = 0.101$) & 2.435615 & 0.953258 & 2.43246 & $-0.0004\%$ \\
 		moderate ($m^* = 1.008$) & 1.804513 & 0.706256 & 1.80214 & $-0.002\%$ \\
 		strong ($m^* = 10.08$) & 0.768654 & 0.300838 & 0.76763 & $-0.004\%$ \\
 		\bottomrule
@@ -49,9 +49,9 @@ For the manufactured solution the exact fields are given in closed form in Appen
 		Exact wave speed & $0.872796\,\mathrm{m/s}$ \\
 		\midrule
 		L3 error, velocity profile (max.) & $1.20\times10^{-3}$ \\
-		L3 error, flow-rate amplitude & $-3.17\times10^{-4}$ \\
+		L3 error, flow-rate amplitude & $-3.18\times10^{-4}$ \\
 		L3 error, flow-rate phase & $7.6\times10^{-5}$ \\
-		L3 error, wall-displacement amplitude & $-2.46\times10^{-4}$ \\
+		L3 error, wall-displacement amplitude & $-2.48\times10^{-4}$ \\
 		L3 error, wall-displacement phase & $-1.21\times10^{-3}$ \\
 		L3 error, wave speed & $1.6\times10^{-6}$ \\
 		L3 error, attenuation $\mathrm{Im}(k)$ & $-2.00\times10^{-3}$ \\
@@ -124,7 +124,7 @@ Table~\ref{tab:collapsible_density} gives the effect of the wall density on the 
 
 \paragraph{Turek--Hron benchmarks.}
 The QoIs are the displacements $u_x$ and $u_y$ of the flag-tip point A of the benchmark definition~\citep{Turek2006} and the drag and lift per unit depth on the cylinder and flag together.
-FSI1 is steady; our values are those of the cubic-solid study of Section~\ref{sec:fsi1} (Table~\ref{tab:refvals_fsi1}), in which the gap between the Richardson value of $u_y$ and Featflow, $0.37\%$, is not explained by the GCI.
+FSI1 is steady; our values are those of the cubic-solid study of Section~\ref{sec:fsi1} (Table~\ref{tab:refvals_fsi1}), in which the gap between the Richardson value of $u_y$ and Featflow, $0.34\%$, is not explained by the GCI.
 For FSI3 (Table~\ref{tab:refvals_fsi3}) the mean is (max+min)/2 and the amplitude (max$-$min)/2, averaged over the last five full periods before $t = 6\,\mathrm{s}$ with the inflow imposed impulsively at $t = 0$ and the flag held rigid to $t = 2\,\mathrm{s}$; the frequency is that of $u_y$.
 For FSI2 (Table~\ref{tab:refvals_fsi2}) the definitions are the same, over the last five full periods before $t = 16\,\mathrm{s}$, with the inflow ramped over $t < 2\,\mathrm{s}$ and the flag held rigid to $t = 2\,\mathrm{s}$. Over that window the response is periodic: the per-period values of L3 vary by at most $0.04\%$ (lift amplitude), and over every window of three to five periods within it the L3 values vary by at most $0.014\%$ (Section~\ref{sec:fsi2}). No QoI converges at an observed order near the formal value, so no Richardson value is given; for the frequency, the drag mean and the lift amplitude the GCI is a provisional indicator.
 
@@ -138,9 +138,9 @@ For FSI2 (Table~\ref{tab:refvals_fsi2}) the definitions are the same, over the l
 		Quantity & 4x & Richardson & GCI & Reference \\
 		\midrule
 		$u_x$ ($10^{-5}\,\mathrm{m}$) & 2.2555 & -- & -- & 2.2705 \\
-		$u_y$ ($10^{-4}\,\mathrm{m}$) & 8.1729 & 8.1782 & $0.08\%$ & 8.2088 \\
+		$u_y$ ($10^{-4}\,\mathrm{m}$) & 8.1731 & 8.1806 & $0.11\%$ & 8.2088 \\
 		drag (N/m) & 14.2830 & 14.2918 (p) & $0.08\%$ (p) & 14.2943 \\
-		lift (N/m) & 0.76272 & 0.76322 (p) & $0.08\%$ (p) & 0.76375 \\
+		lift (N/m) & 0.76271 & 0.76322 (p) & $0.08\%$ (p) & 0.76375 \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -246,8 +246,8 @@ For the flexible-bottom cavity the QoIs are the steady vertical displacement $u_
 		\midrule
 		Flexible-bottom cavity & $u_y$ (m) & $-0.239854$ (L4) & $-0.240529$ & GCI $0.35\%$ & B \\
 		 & $F_y$ (N/m) & $-5.256237$ (L4) & $-5.258119$ & GCI $0.045\%$ & \\
-		Beam in cross-flow & $u_x(A)$ ($10^{-5}\,\mathrm{m}$) & 5.944 (L4) & 5.998 & conditional & C \\
-		 & $F_x$ (N) & 1.3272 (L4) & 1.3325 & conditional & \\
+		Beam in cross-flow & $u_x(A)$ ($10^{-5}\,\mathrm{m}$) & 5.880 (L4) & 5.951 & conditional & C \\
+		 & $F_x$ (N) & 1.3191 (L4) & 1.3268 & conditional & \\
 		Hessenthaler flap & $u_y$ (mm) & 16.735 (L3) & -- & -- & D \\
 		Blob in treacle & $u_x$, steady (m) & 0.1392455 (L4) & 0.139913 & GCI $0.60\%$ (p) & C \\
 		 & $u_y$, steady (m) & $-0.0138423$ (L4) & -- & -- & \\

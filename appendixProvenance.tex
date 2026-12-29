@@ -35,9 +35,9 @@ For the results whose commit is marked as an upper bound the working tree of the
 		\toprule
 		Case / sequence & Cl. & solids4foam commit; OpenFOAM; build & Interface $p$ & Coupling; test; $\epsilon$; limit & Fluid / solid tolerance & Fixes absent; covering check \\
 		\midrule
-		Ring, Table~\ref{tab:ring} & H & \texttt{7a2f0a63e}+\#777b; v2512; G11.5 & full$^m$ & IQN-ILS, RN; E; $10^{-6}$; 100--200 & $10^{-10}$ / $10^{-8}$ & \#860: rerun with \texttt{482fa4623}; v2512; G11.5 changes $\omega$ by $\le2.4\times10^{-7}$; flux treatment: displacement $\le2.7\times10^{-6}$ of the peak (one coarse mesh, $t\le1.4\,$s); sweep, Table~\ref{tab:tol_sweeps} \\
+		Ring, Table~\ref{tab:ring} & H & \texttt{5456df797}; v2512; G11.5 & full & IQN-ILS, RN; A; $10^{-6}$; 100--200 & outer loop $10^{-7}$ / $10^{-8}$ & none; sweep, Table~\ref{tab:tol_sweeps} \\
 		Ring, zero gradient & D & \texttt{0a3719424}$^a$; v2412; G11.4 & zero & IQN-ILS; E; $10^{-6}$ & -- & shows the $O(h)$ wall-pressure error \\
-		Womersley tube & H & RN: \texttt{482fa4623}; v2512; G11.5; IQN-ILS comparison: \texttt{b200718f4}; v2512; G11.4 & RN full, IQN zero & RN, IQN-ILS; E; $10^{-6}$; 200 & $10^{-12}$ / $10^{-8}$ & RN none; IQN-ILS \#671, \#777 (comparison only) \\
+		Womersley tube & H & \texttt{5456df797}; v2512; G11.5 & full & RN, IQN-ILS; A; $10^{-6}$; 200 & outer loop $10^{-8}$ (pressure) / $10^{-8}$ & none \\
 		MMS & H & \texttt{dd2c53ae3}; IQN-ILS: \texttt{0f36ec601} (PR~\#954); v2512; G11.5 & full & Aitken, IQN-ILS, RN; A; $10^{-6}$; 1000 & $10^{-12}$, outer loop $10^{-5}$ / $10^{-13}$ & none; $10^{-8}$ changes the $n = 64$ errors by $\le0.06\%$ \\
 		MMS, QM & H & \texttt{4071b431e}, \texttt{677865f55}; v2512; C & -- & monolithic Newton; rtol $10^{-10}$ & -- & same-lineage check \\
 		Collapsible channel & H & RN: \texttt{dd2c53ae3}; IQN-ILS: \texttt{0f36ec601} (PR~\#954); v2512; G11.5 & full & RN, IQN-ILS; A; $10^{-4}$ (comparison $10^{-5}$); 200 & $10^{-8}$ / $10^{-9}$ & none; all tolerances tightened on L3: $\le0.016\%$ of the peak; acc.\ to full $0.01\%$, zero to full $0.13\%$ (IQN-ILS, coarser mesh) \\
@@ -65,7 +65,7 @@ For the results whose commit is marked as an upper bound the working tree of the
 		Mok cavity & H & \texttt{62860e03f}; v2512; G11.5; displacement mesh motion & full & IQN-ILS; A; $10^{-5}$; 50 ($128^2$: 100) & up to 100 relaxed outer correctors, residual control / $10^{-10}$ & none; sensitivities with the earlier mesh motion \\
 		Flexible-bottom cavity & H & \texttt{482fa4623}; v2512; G11.5; \#756 & full & Aitken; A, $\epsilon_\mathrm{abs}=10^{-10}\,$m; $10^{-5}$; 20 (L4: 40) & $10^{-6}$ (L4: $10^{-8}$) & none \\
 		Blob in treacle & H & \texttt{482fa4623}; v2512; G11.5; \#756 & full & IQN-ILS; A, $\epsilon_\mathrm{abs}=10^{-9}\,$m; $10^{-8}$; -- (max.\ 21) & $10^{-10}$ / $10^{-11}$; 20 outer correctors & none; $10^{-6}$ against $10^{-8}$: $u_y$ $0.35\%$ \\
-		Beam in cross-flow & H & \texttt{aee0c8e35}; v2412; G13.3 & zero & IQN-ILS; A; $10^{-5}$; 30, allow (corrected inflow: L1 953, L2 0, L3 216, L4 12) & $10^{-10}$ / $10^{-6}$ & \#860 ($u_x$ at $1\,$s: $+0.9\%$, $-0.2\%$ on two coarse meshes; not tested on L1--L4) \\
+		Beam in cross-flow & H & \texttt{5456df797}; v2512; G11.5 & full & IQN-ILS; A, $\epsilon_\mathrm{abs}=10^{-12}\,$m; $10^{-5}$; 100, allow (corrected L4: 1 step) & residual control $10^{-6}$ / $10^{-6}$ & none \\
 		Hessenthaler flap & H & \texttt{ab0d18ba9} (PR \#860; bit-identical to \texttt{62860e03f}); v2512; G13.3 (acc., zero: \texttt{206437983}+\#676$^\ell$; G11.5) & full (acc., zero) & IQN-ILS; A; $10^{-4}$; 60, allow (L3: 45 full, 2\,044 acc., 441 zero) & up to 20 outer correctors, residual control ($10^{-5}$) / $10^{-6}$ & none (full); \#760, \#777 for acc., zero: L1 tip $+0.005\,$mm \\
 		\bottomrule
 	\end{tabular}
@@ -94,7 +94,7 @@ Table~\ref{tab:cost} summarises the cost of the studies (Section~\ref{sec:cost})
 		3-D pressure-pulse tube & L4: 58.6\,h on 46 ranks & $\approx2.9\times10^{3}$ core-hours \\
 		Mok lid-driven cavity & $128^2$: 9.1\,h on 8 ranks & $\approx105$ core-hours \\
 		Flexible-bottom cavity & L4: 5.5\,h serial & $\approx6$ core-hours \\
-		Beam in cross-flow & L4: $\approx45$ node-hours (128 cores) & $\approx2.0\times10^{4}$ core-hours \\
+		Beam in cross-flow & L4: 36.8\,h on 46 ranks & $\approx2.1\times10^{3}$ core-hours \\
 		Blob in treacle & L4: 1.4\,h on 4 ranks (all levels) & $\approx12$ core-hours \\
 		Hessenthaler flap & L3: 36\,h on 128 ranks (full; acc./zero 54/37\,h on 48 ranks) & $\approx4.6\times10^{3}$ core-hours per run \\
 		\bottomrule
