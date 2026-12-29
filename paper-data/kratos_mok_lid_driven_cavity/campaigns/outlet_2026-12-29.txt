@@ -1,0 +1,15 @@
+# Zero normal velocity gradient at the outlet, openings fixed: both components (outletzgxy) and u_y only (outletzg).
+# Run on a laptop in the container of scripts/Dockerfile, each run by hand with scripts/run_case.sh (no queue log).
+# threads  run name                                 make_case.py options
+4  n128_dt0.0125_sy2_outletzgxy_fixopen     --n 128 --dt 0.0125 --outlet-zerograd xy --fix-openings
+2  n096_dt0.025_sy2_outletzgxy_fixopen      --n 96 --dt 0.025 --outlet-zerograd xy --fix-openings
+1  n064_dt0.0125_sy2_outletzgxy_fixopen     --n 64 --dt 0.0125 --outlet-zerograd xy --fix-openings
+1  n032_dt0.0125_sy2_outletzgxy_fixopen     --n 32 --dt 0.0125 --outlet-zerograd xy --fix-openings
+1  n016_dt0.0125_sy2_outletzgxy_fixopen     --n 16 --dt 0.0125 --outlet-zerograd xy --fix-openings
+1  n032_dt0.1_sy2_outletzgxy_fixopen        --n 32 --dt 0.1 --outlet-zerograd xy --fix-openings
+4  n128_dt0.0125_sy2_outletzg_fixopen       --n 128 --dt 0.0125 --outlet-zerograd y --fix-openings
+2  n096_dt0.025_sy2_outletzg_fixopen        --n 96 --dt 0.025 --outlet-zerograd y --fix-openings
+1  n064_dt0.0125_sy2_outletzg_fixopen       --n 64 --dt 0.0125 --outlet-zerograd y --fix-openings
+1  n032_dt0.0125_sy2_outletzg_fixopen       --n 32 --dt 0.0125 --outlet-zerograd y --fix-openings
+1  n016_dt0.0125_sy2_outletzg_fixopen       --n 16 --dt 0.0125 --outlet-zerograd y --fix-openings
+1  n032_dt0.1_sy2_outletzg_fixopen          --n 32 --dt 0.1 --outlet-zerograd y --fix-openings

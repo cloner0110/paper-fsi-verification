@@ -1,0 +1,8 @@
+input_set=/work/inputs/gen/n128_dt0.0125_sy2_outletzg_fixopen
+threads=4
+start=2026-12-29T16:21:33Z
+load_before=1.38 0.63 0.25
+end=2026-12-29T17:28:59Z
+load_after=8.27 7.45 5.79
+exit=0
+max_iterations_warnings=0

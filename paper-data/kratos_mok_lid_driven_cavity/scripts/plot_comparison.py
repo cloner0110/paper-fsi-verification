@@ -36,7 +36,8 @@ def read_kratos(path, fixed):
     with open(path) as f:
         for r in csv.DictReader(f):
             if (r["name"].startswith("n") and r["solid_y"] == "2" and r["tight"] == "False"
-                    and r["outlet_uy0"] == "False" and r.get("fix_openings", "False") == str(fixed)):
+                    and r["outlet_uy0"] == "False" and not r.get("outlet_zerograd")
+                    and float(r.get("dynamic_tau", 1)) == 1 and r.get("fix_openings", "False") == str(fixed)):
                 out[(int(r["n"]), float(r["dt"]))] = {q: float(r[q]) for q, _ in QOIS}
     return [out[lv] for lv in LEVELS]
 

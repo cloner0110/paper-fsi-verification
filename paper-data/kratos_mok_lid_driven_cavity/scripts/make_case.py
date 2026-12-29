@@ -8,12 +8,17 @@ and node sets. Only the node and element numbering differs.
 
 Usage:
   python make_case.py <template dir> <out dir> --n 64 --dt 0.025
-         [--solid-x N] [--solid-y 2] [--nl-tol 1e-6] [--tight] [--outlet-uy0] [--fix-openings] [--dynamic-tau 1] [--vtk-every 1.0]
+         [--solid-x N] [--solid-y 2] [--nl-tol 1e-6] [--tight] [--outlet-uy0 | --outlet-zerograd xy|y] [--fix-openings] [--dynamic-tau 1] [--vtk-every 1.0]
 
 <template dir> holds ProjectParameters.json and the two materials files of the level-1 port.
 --solid-x defaults to --n, so the interface nodes of fluid and solid coincide.
 --tight tightens the fluid, solid, mesh and linear-solver tolerances by two decades.
 --outlet-uy0 adds u_y = 0 on the outlet nodes (outlet sensitivity check, not the benchmark).
+--outlet-zerograd xy|y writes outlet_constraints.json, which MainKratos.py turns into master-slave constraints
+  u(outlet node) = u(next node inside) on the outlet nodes between the end nodes, for both velocity components
+  (xy) or for u_y only (y): a one-sided, first-order zero normal gradient. p = 0 stays fixed at the outlet. xy is
+  the closest Kratos comes to solids4foam's p = 0 with a zero normal velocity gradient; y leaves u_x to the
+  natural condition, which does not make its normal gradient zero (sensitivity check).
 --dynamic-tau sets the weight of the 1/dt term in the VMS stabilisation parameter (the example uses 1;
   0 makes the stabilisation independent of the time step).
 --fix-openings fixes the mesh motion of the opening nodes in y too, so the inlet and outlet stay at
@@ -154,6 +159,17 @@ def write_solid(path, nx, ny, node_offset, elem_offset):
     return (nx + 1) * (ny + 1), nx * ny
 
 
+def outlet_pairs(n):
+    """(slave, master) node ids: each outlet node at x = 1 strictly between y = 0.875 (no-slip end) and
+    y = 1 (lid corner), and the node one cell inside at x = 1 - 1/n on the same grid line."""
+    j0 = n * 7 // 8
+
+    def nid(i, j):
+        return 1 + j * (n + 1) + i
+
+    return [[nid(n, j), nid(n - 1, j)] for j in range(j0 + 1, n)]
+
+
 def write_parameters(template, out, args):
     with open(template) as f:
         p = json.load(f)
@@ -209,7 +225,9 @@ def main():
     ap.add_argument("--solid-y", type=int, default=2)
     ap.add_argument("--nl-tol", type=float, default=1e-6)
     ap.add_argument("--tight", action="store_true")
-    ap.add_argument("--outlet-uy0", action="store_true")
+    outlet = ap.add_mutually_exclusive_group()
+    outlet.add_argument("--outlet-uy0", action="store_true")
+    outlet.add_argument("--outlet-zerograd", choices=("xy", "y"))
     ap.add_argument("--vtk-every", type=float, default=1.0)
     ap.add_argument("--fix-openings", action="store_true")
     ap.add_argument("--dynamic-tau", type=float)
@@ -226,8 +244,15 @@ def main():
                      os.path.join(args.out, "ProjectParameters.json"), args)
     for name in ("FluidMaterials.json", "StructuralMaterials.json"):
         shutil.copy(os.path.join(args.template, name), args.out)
+    if args.outlet_zerograd:
+        with open(os.path.join(args.out, "outlet_constraints.json"), "w") as f:
+            json.dump({"model_part": "FluidModelPart.Outlet2D_Outlet",
+                       "variables": ["VELOCITY_" + a.upper() for a in args.outlet_zerograd],
+                       "relation": "slave = master", "pairs": outlet_pairs(args.n)}, f, indent=1)
     case = dict(vars(args), fluid_nodes=n_fn, fluid_elements=n_fe, solid_nodes=n_sn,
                 solid_elements=n_se, generator="make_case.py")
+    if not args.outlet_zerograd:
+        del case["outlet_zerograd"]   # default inputs stay identical to the earlier ones
     with open(os.path.join(args.out, "case.json"), "w") as f:
         json.dump(case, f, indent=2)
     print(json.dumps(case))

@@ -78,6 +78,8 @@ def run_record(drv, run_dir):
         "n": case.get("n", 32), "dt": case.get("dt", 0.1), "solid_y": case.get("solid_y", 2),
         "nl_tol": case.get("nl_tol", 1e-6), "tight": case.get("tight", False),
         "outlet_uy0": case.get("outlet_uy0", False),
+        # "" natural condition, "xy" both velocity components, "y" u_y only (written as true by the first script version)
+        "outlet_zerograd": {None: "", False: "", True: "y"}.get(case.get("outlet_zerograd"), case.get("outlet_zerograd")),
         "fix_openings": case.get("fix_openings", False),
         "dynamic_tau": 1.0 if case.get("dynamic_tau") is None else float(case["dynamic_tau"]),
         "peak": st["peak"], "trough": st["trough"], "mean": st["mean"],
@@ -129,7 +131,7 @@ def pick(records, **kw):
 
 
 def base(**kw):
-    d = dict(solid_y=2, nl_tol=1e-6, tight=False, outlet_uy0=False, fix_openings=FIX, dynamic_tau=1.0)
+    d = dict(solid_y=2, nl_tol=1e-6, tight=False, outlet_uy0=False, outlet_zerograd="", fix_openings=FIX, dynamic_tau=1.0)
     d.update(kw)
     return d
 
@@ -188,7 +190,7 @@ def main():
                 records.append(r)
 
     # All runs
-    cols = ["name", "n", "dt", "solid_y", "nl_tol", "tight", "outlet_uy0", "fix_openings", "dynamic_tau", "peak", "trough", "mean",
+    cols = ["name", "n", "dt", "solid_y", "nl_tol", "tight", "outlet_uy0", "outlet_zerograd", "fix_openings", "dynamic_tau", "peak", "trough", "mean",
             "phase", "cycles", "late_cycle_spread", "steps", "solves_mean", "solves_max",
             "not_converged", "max_residual", "wall_s", "threads", "rss_mb"]
     with open(os.path.join(out_dir, "runs.csv"), "w", newline="") as f:
@@ -208,7 +210,9 @@ def main():
     L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in gen:
         tol = f"{r['nl_tol']:g}" + (" tight" if r["tight"] else "")
-        extra = (" outlet u_y=0" if r["outlet_uy0"] else "") + (" fixed openings" if r["fix_openings"] else "")
+        extra = " outlet u_y=0" if r["outlet_uy0"] else ""
+        extra += {"": "", "xy": " outlet zero gradient", "y": " outlet zero gradient (u_y only)"}[r["outlet_zerograd"]]
+        extra += (" fixed openings" if r["fix_openings"] else "")
         extra += " dynamic_tau 0" if r["dynamic_tau"] == 0 else ""
         L.append(f"| {r['name']} | {r['n']}²{extra} | {r['n']}x{r['solid_y']} | {r['dt']:g} | {tol} | "
                  f"{r['peak']:.5f} | {r['trough']:.5f} | {r['mean']:.5f} | {r['phase']:.3f} | "
@@ -275,6 +279,25 @@ def main():
                      f"{fmt_pct(b['trough'] - a['trough'], a['trough'])} | {fmt_pct(b['mean'] - a['mean'], a['mean'])} | "
                      f"{drv.history_difference(b['curve'], a['curve'], START, END):.1e} |")
 
+    # Zero velocity gradient at the outlet
+    if FIX and any(r["outlet_zerograd"] for r in gen):
+        L.append("\n### Zero normal velocity gradient at the outlet\n")
+        L.append("Changes are relative to the run with the natural condition at the same level.\n")
+        L.append("| level | components | peak (m) | trough (m) | mean (m) | peak change | trough change | mean change | max history difference (m) |")
+        L.append("|---|---|---|---|---|---|---|---|---|")
+        for n, dt in ((32, 0.1), (96, 0.025), (16, 0.0125), (32, 0.0125), (64, 0.0125), (128, 0.0125)):
+            a = pick(gen, **base(n=n, dt=dt))
+            for comp, lab in (("xy", "u_x and u_y"), ("y", "u_y only")):
+                b = pick(gen, **base(n=n, dt=dt, outlet_zerograd=comp))
+                if a and b:
+                    L.append(f"| {n}²/{dt:g} | {lab} | {b['peak']:.5f} | {b['trough']:.5f} | {b['mean']:.5f} | "
+                             + " | ".join(fmt_pct(b[q] - a[q], a[q]) for q in QOIS)
+                             + f" | {drv.history_difference(b['curve'], a['curve'], START, END):.1e} |")
+        for comp, lab in (("xy", "u_x and u_y"), ("y", "u_y only")):
+            orders += study_table(f"Fluid mesh, dt 0.0125 s, zero gradient of {lab} at the outlet",
+                                  [(f"{n}²", 1 / n, pick(gen, **base(n=n, dt=0.0125, outlet_zerograd=comp)))
+                                   for n in (16, 32, 64, 128)], "h", L)
+
     # Kratos against solids4foam
     L.append("\n## Kratos against solids4foam at the same nominal levels\n")
     L.append("solids4foam values are recomputed from the paper-data histories with the same function. "
@@ -295,6 +318,13 @@ def main():
             L.append(f"| | difference | {fmt_pct(k['peak'] - ss['peak'], ss['peak'])} | "
                      f"{fmt_pct(k['trough'] - ss['trough'], ss['trough'])} | {fmt_pct(k['mean'] - ss['mean'], ss['mean'])} | "
                      f"{k['phase'] - ss['peak_phase']:+.3f} | |")
+        z = pick(gen, **base(n=n, dt=dt, outlet_zerograd="xy"))
+        if z:
+            L.append(f"| | Kratos, zero gradient at the outlet | {z['peak']:.5f} | {z['trough']:.5f} | {z['mean']:.5f} | {z['phase']:.3f} | "
+                     f"{drv.history_difference(z['curve'], sc, START, END):.4f} |")
+            L.append(f"| | difference | {fmt_pct(z['peak'] - ss['peak'], ss['peak'])} | "
+                     f"{fmt_pct(z['trough'] - ss['trough'], ss['trough'])} | {fmt_pct(z['mean'] - ss['mean'], ss['mean'])} | "
+                     f"{z['phase'] - ss['peak_phase']:+.3f} | |")
 
     with open(os.path.join(out_dir, "summary.md"), "w") as f:
         f.write("\n".join(L) + "\n")

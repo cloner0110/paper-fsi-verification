@@ -9,7 +9,8 @@ file is changed. Discussion: issue #36.
 mesh, so its openings shrink by about 15% at the peak and it does not solve the group-B problem. With
 the openings fixed in space, Kratos and solids4foam agree to within 0.8% (peak), 0.7% (trough) and
 0.13% (mean) at 96²/Δt 0.025 s, and the largest history difference falls from 12.5 mm to 2.4 mm over
-the four shared levels.
+the four shared levels. With a zero normal velocity gradient at the outlet as well, as in solids4foam, the
+differences at that level are −0.85% (peak), +1.9% (trough) and +0.32% (mean).
 
 ## Code and platform
 
@@ -19,6 +20,9 @@ the four shared levels.
   CPython 3.11.18. 10.3.0 is the newest release with a complete set of wheels for glibc 2.27.
 - A UCD workstation: Intel i9-10900X (10 cores), 62 GB, Ubuntu 18.04.6. Runs use OpenMP with 1 to 8
   threads. Every run's `run_info.json` records the version string, host, CPU and thread count.
+- The outlet runs of 29 December 2026 used a laptop (Apple M2 Pro) with the same Kratos, numpy and Python
+  versions in an emulated x86_64 Linux container (`scripts/Dockerfile`). `n032_dt0.1_sy2_fixopen` repeated
+  there agrees with the packaged run to 3.9e-9 m, with the same number of coupling solves in every step.
 
 ## Problem and discretisation
 
@@ -98,6 +102,7 @@ Observed orders, Richardson extrapolation and the fine-grid GCI (safety factor 1
 | Coupling | 128²/0.0125, `nl_tol` 1e-6 against 1e-8 with the fluid, solid, mesh and linear-solver tolerances 100× tighter | QoIs within 1e-6 m, histories within 4.9e-6 m |
 | Solid through the thickness | 2, 4 and 8 elements at 64²/0.025 | Peak, trough and mean within 1e-5 m (below noise) |
 | Outlet condition (model form) | u_y = 0 imposed on the outlet, at 32²/0.1 and 64²/0.025 | +0.02% / +0.77% / +0.32% at 32², +0.52% / +1.65% / +1.01% at 64² (peak / trough / mean) |
+| Outlet condition (model form) | Zero normal gradient of u_x and u_y, 128²/0.0125 | −0.12% / +1.14% / +0.40% (peak / trough / mean), see the section on the outlet below |
 
 - **Time step and `dynamic_tau`.** The VMS stabilisation parameter is
   τ = 1/(ρ(dynamic_tau/Δt + 2|u|/h) + 4μ/h²) (`vms.h`, Kratos 10.3.0). With the example's
@@ -107,9 +112,10 @@ Observed orders, Richardson extrapolation and the fine-grid GCI (safety factor 1
   (mean) at 64²/Δt 0.0125 s, a mesh-dependent effect. All other runs use `dynamic_tau = 1`, as the
   example does.
 - **Outlet.** solids4foam imposes p = 0 with a zero normal gradient of velocity. Kratos fixes p and
-  leaves the velocity to the natural condition of its weak form. Kratos has no zero-gradient option, so
-  u_y = 0 was tested as a sensitivity. Its effect is about the size of the remaining difference between
-  the codes, which suggests about 1% of model-form uncertainty from the outlet.
+  leaves the velocity to the natural condition of its weak form. Kratos has no zero-gradient boundary
+  condition, so u_y = 0 was tested first as a sensitivity. Its effect is about the size of the remaining
+  difference between the codes, which suggests about 1% of model-form uncertainty from the outlet. The
+  next section imposes the zero gradient with constraints and gives a similar size.
 - **Coupling iterations.** Every step of every run met `nl_tol`, and no step reached `nl_max_it`. The mean
   is 2.0–3.3 coupling iterations per step (about 2 in most runs, highest at Δt 0.2 s). Kratos runs 128²
   without difficulty.
@@ -117,10 +123,47 @@ Observed orders, Richardson extrapolation and the fine-grid GCI (safety factor 1
   (0.2619–0.2769 m) and the trough (0.1967–0.2033 m). Only the mean (about 0.243 m) is inside. The low
   end of the peak range is the Kratos example curve, which has the moving openings.
 
+### Zero velocity gradient at the outlet
+
+`make_case.py --outlet-zerograd xy` imposes solids4foam's outlet condition, for **both velocity components**.
+Each free outlet node (x = 1, 0.875 < y < 1) is tied to the node one cell inside on the same grid line,
+
+    u_x(1, y) = u_x(1 − 1/n, y),    u_y(1, y) = u_y(1 − 1/n, y),
+
+with one Kratos `LinearMasterSlaveConstraint` per node and component. This is a one-sided, first-order zero
+normal gradient, like the face value of a zero-gradient patch in a finite volume code. The outlet pressure
+stays fixed at p = 0, the two end nodes keep their wall and lid velocities, and the constraints act from the
+first step. Everything else is as in the runs with fixed openings. The constraints held exactly at the end of
+every step (`outlet_constraint_max_abs_diff` in `run_info.json`).
+
+Changes are relative to the natural condition at the same level:
+
+| Level | Peak (m) | Trough (m) | Mean (m) | Change, u_x and u_y | Change, u_y only |
+|---|---|---|---|---|---|
+| 16², Δt 0.0125 | 0.28459 | 0.21698 | 0.25145 | +0.01% / +1.09% / +0.37% | −0.21% / −0.15% / −0.21% |
+| 32², Δt 0.0125 | 0.28547 | 0.21052 | 0.24742 | −0.16% / +0.93% / +0.28% | +0.23% / +0.76% / +0.46% |
+| 64², Δt 0.0125 | 0.28438 | 0.20887 | 0.24587 | −0.05% / +1.23% / +0.47% | +0.47% / +1.39% / +0.87% |
+| 128², Δt 0.0125 | 0.28314 | 0.20810 | 0.24491 | −0.12% / +1.14% / +0.40% | +0.31% / +1.22% / +0.70% |
+| 96², Δt 0.025 | 0.28369 | 0.20837 | 0.24529 | −0.09% / +1.21% / +0.45% | +0.39% / +1.35% / +0.80% |
+
+- **Mesh convergence.** From 32², 64² and 128² at Δt 0.0125 s the orders are 0.20 (peak), 1.10 (trough) and
+  0.67 (mean), with a fine-grid GCI of 3.7%, 0.40% and 0.83%. The peak converges as slowly as with the
+  natural condition, so its extrapolated value (0.2747 m) should not be used.
+- **u_y only.** `--outlet-zerograd y` ties u_y and leaves u_x to the natural condition. It does not match
+  solids4foam, because ∂u_x/∂x at the outlet stays at 1.0 to 1.8 1/s (RMS). Its trough falls by 0.95 mm from
+  32² to 64² and again from 64² to 128², so it shows no convergence and its orders and GCI in `summary.md`
+  mean nothing for the trough. These runs are kept as a sensitivity check. The zero-gradient values given in
+  pull request 77 (+0.39% / +1.35% / +0.81% at 96²) are of this kind.
+- **Flux.** Over whole lid periods the mean outflow differs from the mean inflow by +0.4% to +1.5% with both
+  components tied (+0.82% at 128²) and by −2.9% to −0.3% with u_y only. It is −1.6% with the natural
+  condition at 32²/Δt 0.1 s, the only level checked. `scripts/outlet_check.py` computes the gradients and the
+  fluxes from the VTK fields.
+
 ## Runs
 
-36 runs, all finished with exit status 0. Names are
-`n<fluid divisions>_dt<time step>_sy<solid elements through the thickness>[_tight1e-8][_outletuy0][_fixopen][_dtau0]`.
+48 runs, all finished with exit status 0. Names are
+`n<fluid divisions>_dt<time step>_sy<solid elements through the thickness>[_tight1e-8][_outletuy0|_outletzgxy|_outletzg][_fixopen][_dtau0]`.
+`_outletzgxy` has a zero outlet gradient of both velocity components and `_outletzg` of u_y only.
 
 | Set | Jobs file | Runs |
 |---|---|---|
@@ -128,6 +171,10 @@ Observed orders, Richardson extrapolation and the fine-grid GCI (safety factor 1
 | Shipped mesh (openings slide) | `campaigns/refinement_2026-11-09.txt` | 15 runs, including `n032_dt0.1_sy2`, the generator check, which matches `L1_omp8` to 2.9e-6 m |
 | Openings fixed (group B) | `campaigns/fixopen_2026-11-09.txt` | 15 runs (`n032_dt0.1_sy2_fixopen` by hand) |
 | Time step with `dynamic_tau = 0` | `campaigns/dtau0_2026-11-09.txt` | 4 runs at 64², openings fixed |
+| Zero velocity gradient at the outlet | `campaigns/outlet_2026-12-29.txt` | 12 runs, openings fixed, 6 with both components and 6 with u_y only |
+
+The `case.json` of the `_outletzg` runs has `"outlet_zerograd": true`, written by the first version of the
+option. The current scripts reproduce `n032_dt0.1_sy2_outletzg_fixopen` exactly with `--outlet-zerograd y`.
 
 Cost on the workstation (runs shared the machine, so these are not clean timings): level 1 77 s on 8
 threads (129 MB); 64²/0.0125 55 min on 1 thread; 96²/0.025 46 min on 2 threads; 128²/0.0125 103 min on
@@ -138,9 +185,11 @@ threads (129 MB); 64²/0.0125 55 min on 1 thread; 96²/0.025 46 min on 2 threads
 | Path | Contents |
 |---|---|
 | `case/` | The ported `ProjectParameters.json` and materials files (the template for `make_case.py`); `ORIGINAL.md` gives the source commit and sha256 of the original example |
-| `scripts/make_case.py` | Writes an input set at any level: `--n`, `--dt`, `--solid-x`, `--solid-y`, `--nl-tol`, `--tight`, `--outlet-uy0`, `--fix-openings`, `--dynamic-tau`; records its options in `case.json` |
+| `scripts/make_case.py` | Writes an input set at any level: `--n`, `--dt`, `--solid-x`, `--solid-y`, `--nl-tol`, `--tight`, `--outlet-uy0`, `--outlet-zerograd xy\|y`, `--fix-openings`, `--dynamic-tau`; records its options in `case.json` |
 | `scripts/compare_mdpa.py`, `scripts/mdpa_inspect.py` | Mesh checks: geometry comparison of two `.mdpa` files, and SubModelPart bounding boxes |
-| `scripts/MainKratos.py` | Runs a case and writes `history.csv` and `run_info.json` |
+| `scripts/MainKratos.py` | Runs a case, with the outlet constraints if the input set has them, and writes `history.csv` and `run_info.json` |
+| `scripts/outlet_check.py` | Outlet velocity gradients and mean fluxes from the VTK fields |
+| `scripts/Dockerfile` | The container of the outlet runs |
 | `scripts/run_case.sh`, `scripts/run_queue.py` | Run one case, or a jobs file under a thread budget |
 | `scripts/summarise_refinement.py` | All tables in `results/` |
 | `scripts/plot_comparison.py`, `scripts/plot_issue_figure.py` | The two figures (need matplotlib) |
@@ -174,6 +223,8 @@ Rerunning it reproduces `summary.md` exactly. A case generated and run from this
 
 - The fluid stabilisation (`dynamic_tau`) and the outlet velocity condition are numerical and modelling
   choices that differ from solids4foam. Their effects are quantified above, at about 0.2% and about 1%.
+- The zero-gradient outlet is first order in the cell size, and ∂u_y/∂y at the outlet is not zero (RMS 1.5 1/s
+  at 128²), so the flow in the last column of cells is not divergence-free.
 - The peak converges slowly under mesh refinement. At Δt 0.0125 s the peaks for 16², 32², 64² and 128²
   are 0.28458, 0.28591, 0.28453 and 0.28348 m. From 32² the sequence is monotone and the last step is
   not flat (−1.38 mm, then −1.05 mm, 76% of the step before), which gives the order of 0.4; 16² lies

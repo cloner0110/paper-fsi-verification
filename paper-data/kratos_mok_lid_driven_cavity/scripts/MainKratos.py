@@ -6,6 +6,9 @@ Additions:
   - history.csv: time, midpoint displacement at (0.5, 0), coupling solves per step,
     whether the coupling test was met, the RMS interface residual at acceptance, wall time
   - run_info.json: Kratos version, threads, host, total wall time
+  - if outlet_constraints.json is present (make_case.py --outlet-zerograd): master-slave constraints
+    slave = master on the listed node pairs of the fluid, created before the first step; run_info.json
+    then records their number and the largest |slave - master| seen at the end of any step
 The FSI solver accepts a step when nl_max_it is reached without meeting nl_tol,
 so the converged flag and the residual at acceptance are recorded for every step.
 
@@ -23,6 +26,7 @@ import importlib
 import KratosMultiphysics as KM
 
 MIDPOINT = (0.5, 0.0)
+OUTLET_CONSTRAINTS = "outlet_constraints.json"
 
 
 def load_parameters(argv):
@@ -99,6 +103,36 @@ def create_stage(cls, model, parameters):
             self.t_step0 = self.t_wall0
             sys.stdout.flush()
 
+        def ModifyAfterSolverInitialize(self):
+            super().ModifyAfterSolverInitialize()
+            # After the solver's Initialize, before the first step: the fluid builder sets up its DOFs and the
+            # constraint structure in the first InitializeSolutionStep. The mesh-motion solver works on its own
+            # copy of the nodes and elements (FluidModelPart_MeshPart), so it does not see these constraints.
+            self.outlet_pairs = []
+            self.outlet_max_diff = 0.0
+            if not os.path.exists(OUTLET_CONSTRAINTS):
+                return
+            with open(OUTLET_CONSTRAINTS) as f:
+                spec = json.load(f)
+            self.outlet_vars = [KM.KratosGlobals.GetVariable(v) for v in spec["variables"]]
+            fluid = self._GetSolver().fluid_solver.GetComputingModelPart()
+            root = fluid.GetRootModelPart()
+            if root.NumberOfMasterSlaveConstraints() != 0:
+                raise RuntimeError("the fluid model part already has master-slave constraints")
+            cid = 0
+            for slave_id, master_id in spec["pairs"]:
+                slave, master = root.GetNode(slave_id), root.GetNode(master_id)
+                for var in self.outlet_vars:
+                    if slave.IsFixed(var):
+                        raise RuntimeError(f"slave node {slave_id} has {var.Name()} fixed")
+                    cid += 1
+                    fluid.CreateNewMasterSlaveConstraint("LinearMasterSlaveConstraint", cid, master, var,
+                                                         slave, var, 1.0, 0.0)
+                    self.outlet_pairs.append((slave, master, var))
+            print(f"MainKratos: {len(self.outlet_pairs)} master-slave constraints on {spec['variables']} "
+                  f"from {OUTLET_CONSTRAINTS}")
+            sys.stdout.flush()
+
         def InitializeSolutionStep(self):
             self.step_rec = {}
             self.t_step0 = time.time()
@@ -106,6 +140,11 @@ def create_stage(cls, model, parameters):
 
         def FinalizeSolutionStep(self):
             super().FinalizeSolutionStep()
+            for slave, master, var in self.outlet_pairs:
+                if slave.IsFixed(var):
+                    raise RuntimeError(f"slave node {slave.Id} became fixed")
+                self.outlet_max_diff = max(self.outlet_max_diff, abs(
+                    slave.GetSolutionStepValue(var) - master.GetSolutionStepValue(var)))
             r = self.step_rec
             rms = r.get("last_norm", float("nan")) / math.sqrt(self.n_dofs)
             self.history.write("{:.10g},{:.12e},{:.12e},{:d},{:d},{:.6e},{:.4f}\n".format(
@@ -153,6 +192,9 @@ if __name__ == "__main__":
         "wall_total_s": round(time.time() - t0, 3),
         "wall_solution_loop_s": round(getattr(simulation, "wall_total", float("nan")), 3),
     }
+    if getattr(simulation, "outlet_pairs", None):
+        info["outlet_constraints"] = len(simulation.outlet_pairs)
+        info["outlet_constraint_max_abs_diff"] = simulation.outlet_max_diff
     with open("run_info.json", "w") as f:
         json.dump(info, f, indent=2)
     print(json.dumps(info, indent=2))

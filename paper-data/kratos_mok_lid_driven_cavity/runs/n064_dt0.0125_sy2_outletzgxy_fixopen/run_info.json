@@ -1,0 +1,14 @@
+{
+  "kratos_version": "10.3.\"0\"-Release-10.3.0-14ee273e-Release-x86_64",
+  "python": "3.11.18",
+  "host": "248141647eba",
+  "cpu": "VirtualApple @ 2.50GHz",
+  "omp_num_threads_env": "1",
+  "kratos_threads": 1,
+  "parameters_file": "ProjectParameters.json",
+  "end_time": 70.0,
+  "wall_total_s": 2336.601,
+  "wall_solution_loop_s": 2336.405,
+  "outlet_constraints": 14,
+  "outlet_constraint_max_abs_diff": 0.0
+}
